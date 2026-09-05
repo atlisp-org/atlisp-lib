@@ -47,7 +47,7 @@
     (setq c (substr s 1 1))
     (if (wcmatch c "[0-9]")
       nil
-      (not (wcmatch s "*[^a-zA-Z0-9_:<>-]*")))))
+      (not (wcmatch s "*[^a-zA-Z0-9_:<>-]*"))))))
 
 (defun func:quoted-p (s)
   "检查是否是引用列表如 '(...)"
