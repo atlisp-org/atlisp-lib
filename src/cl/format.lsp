@@ -86,8 +86,9 @@
 	      (progn 
 		(setq tmp-str  (to-string (car variables)))
 		(if (> (atoi number1)(strlen tmp-str))
-		    (repeat (- (atoi number1)(strlen tmp-str))
-			    (setq result (strcat result " "))))
+		    (setq result (strcat result
+			(substr "                                                    "
+				1 (- (atoi number1)(strlen tmp-str))))))
 		(setq tmp-str "")))
 	  (setq result (strcat result (to-string (fix (car variables)))))
 	  (setq variables (cdr variables))
@@ -98,8 +99,9 @@
 	      (progn 
 		(setq tmp-str  (to-string (car variables)))
 		(if (> (atoi number1)(strlen tmp-str))
-		    (repeat (- (atoi number1)(strlen tmp-str))
-			    (setq result (strcat result " "))))
+		    (setq result (strcat result
+			(substr "                                                    "
+				1 (- (atoi number1)(strlen tmp-str))))))
 		(setq tmp-str "")))
 	  (setq result (strcat result (m:dec->base (fix (car variables)) 2)))
 	  (setq variables (cdr variables))
@@ -110,8 +112,9 @@
 	      (progn 
 		(setq tmp-str (to-string (car variables)))
 		(if (> (atoi number1)(strlen tmp-str))
-		    (repeat (- (atoi number1)(strlen tmp-str))
-			    (setq result (strcat result " "))))
+		    (setq result (strcat result
+			(substr "                                                    "
+				1 (- (atoi number1)(strlen tmp-str))))))
 		(setq tmp-str "")))
 	  (setq result (strcat result (m:dec->base (fix (car variables)) 8)))
 	  (setq variables (cdr variables))
@@ -122,8 +125,9 @@
 	      (progn 
 		(setq tmp-str (to-string (car variables)))
 		(if (> (atoi number1)(strlen tmp-str))
-		    (repeat (- (atoi number1)(strlen tmp-str))
-			    (setq result (strcat result " "))))
+		    (setq result (strcat result
+			(substr "                                                    "
+				1 (- (atoi number1)(strlen tmp-str))))))
 		(setq tmp-str "")))
 	  (setq result (strcat result (m:dec->base (fix (car variables)) 16)))
 	  (setq variables (cdr variables))
@@ -138,8 +142,9 @@
 	  (if (/= "" number1) ; 处理占位符
 	      (progn 
 		(if (> (atoi number1)(strlen tmp-str))
-		    (repeat (- (atoi number1) (strlen tmp-str))
-			    (setq result (strcat result " "))))))
+		    (setq result (strcat result
+			(substr "                                                    "
+				1 (- (atoi number1)(strlen tmp-str))))))))
 	  (setq result (strcat result tmp-str))
 	  (setq tmp-str "")
 	  (setq variables (cdr variables))
@@ -152,8 +157,9 @@
 	  (if (/= "" number1) ; 处理占位符
 	      (progn 
 		(if (>  (atoi number1)(strlen tmp-str))
-		    (repeat (- (atoi number1) (strlen tmp-str))
-			    (setq result (strcat result " "))))))
+		    (setq result (strcat result
+			(substr "                                                    "
+				1 (- (atoi number1)(strlen tmp-str))))))))
 	  (setq result (strcat result tmp-str))
 	  (setq tmp-str "")
 	  (setq variables (cdr variables))
