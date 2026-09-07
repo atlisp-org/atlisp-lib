@@ -4,6 +4,12 @@
 
 这是 AutoCAD 的 AutoLisp 函数库。代码在 `src/` 目录下，按类别分组（如 `block/`, `entity/`, `string/`）。
 
+## 归属判定
+
+新需求是否应放入本库，判定规则见 `../docs/@lisp/库与包归属规则.md`。
+满足以下条件才进 lib：原子函数（输入→输出）、无交互流、可被多包复用、纯源码（无 dwg/dcl/exe/py 资源）。
+交互任务、带资源/外部依赖、修改全局状态的功能归 `packages/`，包内用 `(require 'ns:*)` 调用本库。
+
 ## 函数命名规范
 
 - 格式: `category:functionname` (例: `m:gcd`, `ini:parse`, `entity:getdxf`)
