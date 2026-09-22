@@ -38,8 +38,10 @@
           "params": [
             "day-of-year"
           ],
-          "locals": [],
-          "description": "通过日期计算赤纬角。\nδ=0.006918-0.399912×cos(β)+0.0070257×sin(β)-0.006758×cos(2β)+0.000907×sin(2β)-0.002697×cos(3β)+0.00148×sin(3β) 。\n参数说明：\nδ: 赤纬角\nβ: 日角，计算公式为β=2π×(d-1)/365，其中d为日期序号（积日）（从一年中的第1天开始计算）。\n另：δ=-23.44%%d * cos(2pi/365*(d+10))\n",
+          "locals": [
+            "beta"
+          ],
+          "description": "通过日期计算赤纬角。",
           "returns": "",
           "examples": [],
           "dependencies": []
@@ -83,7 +85,7 @@
           "file": "base/init.lsp",
           "params": [],
           "locals": [],
-          "description": "@lisp 函数库基本符号及简化函数。为了保证@lisp函数库能正常运行，需先执行该函数。该函数被 @lisp 自动调用。",
+          "description": "@lisp 函数库基本符号及简化函数。",
           "returns": "",
           "examples": [
             "(base:init)",
@@ -14188,8 +14190,10 @@
       "params": [
         "day-of-year"
       ],
-      "locals": [],
-      "description": "通过日期计算赤纬角。\nδ=0.006918-0.399912×cos(β)+0.0070257×sin(β)-0.006758×cos(2β)+0.000907×sin(2β)-0.002697×cos(3β)+0.00148×sin(3β) 。\n参数说明：\nδ: 赤纬角\nβ: 日角，计算公式为β=2π×(d-1)/365，其中d为日期序号（积日）（从一年中的第1天开始计算）。\n另：δ=-23.44%%d * cos(2pi/365*(d+10))\n",
+      "locals": [
+        "beta"
+      ],
+      "description": "通过日期计算赤纬角。",
       "returns": "",
       "examples": [],
       "dependencies": []
@@ -14299,7 +14303,7 @@
       "file": "base/init.lsp",
       "params": [],
       "locals": [],
-      "description": "@lisp 函数库基本符号及简化函数。为了保证@lisp函数库能正常运行，需先执行该函数。该函数被 @lisp 自动调用。",
+      "description": "@lisp 函数库基本符号及简化函数。",
       "returns": "",
       "examples": [
         "(base:init)",
