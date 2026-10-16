@@ -1,0 +1,37 @@
+(defun frame:bbox-dedupe (boxes / norm i j res a b ax ay aw ah bw bh drop)
+  "去除被其它框完全包含的内框（中心在对方内且尺寸不更大），返回剩余框表。"
+  "list - 剩余框表，元素规范化为 (xmin ymin xmax ymax)"
+  "(frame:bbox-dedupe '((0 0 84100 59400) (0 0 80600 57400))) => ((0 0 84100 59400))"
+  (setq norm (mapcar
+               '(lambda (b)
+                  (list (min (car b) (caddr b))
+                        (min (cadr b) (cadddr b))
+                        (max (car b) (caddr b))
+                        (max (cadr b) (cadddr b))))
+               boxes))
+  (setq res '()
+        i 0)
+  (while (< i (length norm))
+    (setq a (nth i norm)
+          ax (/ (+ (car a) (caddr a)) 2.0)
+          ay (/ (+ (cadr a) (cadddr a)) 2.0)
+          aw (- (caddr a) (car a))
+          ah (- (cadddr a) (cadr a))
+          drop nil
+          j 0)
+    (while (and (null drop) (< j (length norm)))
+      (if (/= i j)
+        (progn
+          (setq b (nth j norm)
+                bw (- (caddr b) (car b))
+                bh (- (cadddr b) (cadr b)))
+          (if (and (<= (car b) ax) (<= ax (caddr b))
+                   (<= (cadr b) ay) (<= ay (cadddr b))
+                   (<= aw bw) (<= ah bh)
+                   (or (not (equal a b)) (< j i)))
+            (setq drop T))))
+      (setq j (1+ j)))
+    (if (null drop)
+      (setq res (append res (list a))))
+    (setq i (1+ i)))
+  res)

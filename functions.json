@@ -1,9 +1,9 @@
 {
   "_meta": {
     "generated": "2026-05-13",
-    "total_categories": 63,
-    "total_functions": 862,
-    "total_with_documentation": 677,
+    "total_categories": 64,
+    "total_functions": 875,
+    "total_with_documentation": 690,
     "total_without_documentation": 185,
     "description": "@lisp 函数库 - AI Agent 可读清单",
     "naming_convention": "category:function-name (e.g. m:gcd, entity:getdxf)",
@@ -4591,6 +4591,272 @@
           "returns": "String",
           "examples": [
             "(filename:replace-special \\\":s->l.lsp\\\")"
+          ],
+          "dependencies": []
+        }
+      ]
+    },
+    "frame": {
+      "description": "图框识别相关函数。使用 (require 'frame:*)",
+      "count": 13,
+      "functions": [
+        {
+          "name": "frame:aliases",
+          "original_name": "frame:aliases",
+          "file": "frame/aliases.lsp",
+          "params": [],
+          "locals": [],
+          "description": "图框属性块字段的默认别名表（语义字段 → 常见 tag，匹配时大小写不敏感）。",
+          "returns": "list - 别名表 ((\\\"title\\\" \\\"图名\\\" ...) (\\\"number\\\" ...) ...)",
+          "examples": [
+            "(frame:aliases) => ((\\\"title\\\" \\\"图名\\\" \\\"TITLE\\\" ...) ...)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "frame:bbox-dedupe",
+          "original_name": "frame:bbox-dedupe",
+          "file": "frame/bbox-dedupe.lsp",
+          "params": [
+            "boxes"
+          ],
+          "locals": [
+            "norm",
+            "i",
+            "j",
+            "res",
+            "a",
+            "b",
+            "ax",
+            "ay",
+            "aw",
+            "ah",
+            "bw",
+            "bh",
+            "drop"
+          ],
+          "description": "去除被其它框完全包含的内框（中心在对方内且尺寸不更大），返回剩余框表。",
+          "returns": "list - 剩余框表，元素规范化为 (xmin ymin xmax ymax)",
+          "examples": [
+            "(frame:bbox-dedupe '((0 0 84100 59400) (0 0 80600 57400))) => ((0 0 84100 59400))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "frame:box",
+          "original_name": "frame:box",
+          "file": "frame/box.lsp",
+          "params": [
+            "w",
+            "h",
+            "scales",
+            "tol-ratio",
+            "tol-len"
+          ],
+          "locals": [
+            "m",
+            "s",
+            "l"
+          ],
+          "description": "返回图幅描述 alist（name/elongation/scale/ratio），供上层组装。可选参数传 nil 用默认值。",
+          "returns": "list - alist；不匹配返回 nil",
+          "examples": [
+            "(frame:box 84100 59400 nil nil nil) =>",
+            "  ((\\\"name\\\" . \\\"A1\\\") (\\\"elongation\\\" . \\\"\\\") (\\\"scale\\\" . 100) (\\\"ratio\\\" . 1.4158))"
+          ],
+          "dependencies": [
+            "frame:*"
+          ]
+        },
+        {
+          "name": "frame:elongations",
+          "original_name": "frame:elongations",
+          "file": "frame/elongations.lsp",
+          "params": [],
+          "locals": [],
+          "description": "加长标记表，与 (frame:ratios) 一一对应，第一项为空串表示标准图幅。",
+          "returns": "list - 加长标记表 (\\\"\\\" \\\"+1/4\\\" \\\"+1/2\\\" \\\"+3/4\\\" \\\"+1\\\" \\\"+5/4\\\" \\\"+3/2\\\")",
+          "examples": [
+            "(frame:elongations) => (\\\"\\\" \\\"+1/4\\\" \\\"+1/2\\\" \\\"+3/4\\\" \\\"+1\\\" \\\"+5/4\\\" \\\"+3/2\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "frame:fields",
+          "original_name": "frame:fields",
+          "file": "frame/fields.lsp",
+          "params": [
+            "attrs",
+            "aliases"
+          ],
+          "locals": [
+            "res",
+            "a",
+            "tag",
+            "val",
+            "s",
+            "e",
+            "al"
+          ],
+          "description": "将图框属性块 tag→value 归一化为语义字段 alist（只含命中字段）。原始 tag→value 由调用方完整保留，本函数不丢弃未知 tag。aliases 传 nil 用默认值。",
+          "returns": "list - ((\\\"title\\\" . \\\"...\\\") ...)；无命中返回 nil",
+          "examples": [
+            "(frame:fields '((\\\"图名\\\" . \\\"车库\\\") (\\\"DWGNO.\\\" . \\\"建施-09\\\")) nil) =>",
+            "  ((\\\"title\\\" . \\\"车库\\\") (\\\"number\\\" . \\\"建施-09\\\"))"
+          ],
+          "dependencies": [
+            "frame:*"
+          ]
+        },
+        {
+          "name": "frame:heights",
+          "original_name": "frame:heights",
+          "file": "frame/heights.lsp",
+          "params": [],
+          "locals": [],
+          "description": "标准图框短边高度表（A4→A0），单位 mm。",
+          "returns": "list - 短边高度表 (210 297 420 594 841)",
+          "examples": [
+            "(frame:heights) => (210 297 420 594 841)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "frame:match-all",
+          "original_name": "frame:match-all",
+          "file": "frame/match-all.lsp",
+          "params": [
+            "w",
+            "h",
+            "scales",
+            "tol-ratio",
+            "tol-len"
+          ],
+          "locals": [
+            "s",
+            "l",
+            "r",
+            "rt",
+            "eg",
+            "hs",
+            "ns",
+            "k",
+            "j",
+            "m",
+            "res"
+          ],
+          "description": "返回所有几何一致的图框解读 (图幅名 加长标记 比例)，按标准图幅面积（大图、小比例）降序。\n同一矩形可有多种解读（例如 1:100 的 A1 与 1:200 的 A3 是同一个矩形），几何无法区分，\n调用方应结合图签属性 (frame:fields) 或图内比例文字定夺。可选位传 nil 用默认值。",
+          "returns": "list - 解读表；不匹配返回 nil",
+          "examples": [
+            "(frame:match-all 84000 59400 nil nil nil) => ((\\\"A1\\\" \\\"\\\" 100) (\\\"A3\\\" \\\"\\\" 200))"
+          ],
+          "dependencies": [
+            "frame:*"
+          ]
+        },
+        {
+          "name": "frame:match",
+          "original_name": "frame:match",
+          "file": "frame/match.lsp",
+          "params": [
+            "w",
+            "h",
+            "scales",
+            "tol-ratio",
+            "tol-len"
+          ],
+          "locals": [],
+          "description": "按尺寸匹配标准/加长图框，返回首个（最大图幅、最小比例）解读。可选位传 nil 表示用默认值。",
+          "returns": "list - (图幅名 加长标记 比例)；不匹配返回 nil",
+          "examples": [
+            "(frame:match 84100 59400 nil nil nil) => (\\\"A1\\\" \\\"\\\" 100)"
+          ],
+          "dependencies": [
+            "frame:*"
+          ]
+        },
+        {
+          "name": "frame:names",
+          "original_name": "frame:names",
+          "file": "frame/names.lsp",
+          "params": [],
+          "locals": [],
+          "description": "标准图幅名表（A4→A0），与 (frame:heights) 一一对应。",
+          "returns": "list - 图幅名表 (\\\"A4\\\" \\\"A3\\\" \\\"A2\\\" \\\"A1\\\" \\\"A0\\\")",
+          "examples": [
+            "(frame:names) => (\\\"A4\\\" \\\"A3\\\" \\\"A2\\\" \\\"A1\\\" \\\"A0\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "frame:p",
+          "original_name": "frame:p",
+          "file": "frame/p.lsp",
+          "params": [
+            "pts",
+            "scales",
+            "tol-ratio",
+            "tol-len"
+          ],
+          "locals": [
+            "sp",
+            "n",
+            "xmn",
+            "xmx",
+            "ymn",
+            "ymx",
+            "w",
+            "h",
+            "d1",
+            "d2",
+            "tol"
+          ],
+          "description": "判断点表是否为矩形图框：对角线等长（矩形）且尺寸匹配图幅。可选参数传 nil 用默认值。",
+          "returns": "T 或 nil",
+          "examples": [
+            "(frame:p '((0 0) (84100 0) (84100 59400) (0 59400)) nil nil nil) => T"
+          ],
+          "dependencies": [
+            "frame:*"
+          ]
+        },
+        {
+          "name": "frame:ratios",
+          "original_name": "frame:ratios",
+          "file": "frame/ratios.lsp",
+          "params": [],
+          "locals": [],
+          "description": "加长图幅的宽高比表（长边/短边），与 (frame:elongations) 一一对应。",
+          "returns": "list - 宽高比表 (1.41429 1.76786 2.12143 2.4750 2.82857 3.18214 3.53571)",
+          "examples": [
+            "(frame:ratios) => (1.41429 1.76786 2.12143 2.475 2.82857 3.18214 3.53571)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "frame:readme",
+          "original_name": "frame:readme",
+          "file": "frame/readme.lsp",
+          "params": [],
+          "locals": [],
+          "description": "图框识别相关函数。使用 (require 'frame:*)",
+          "returns": "",
+          "examples": [],
+          "dependencies": [
+            "frame:*",
+            "frame:*"
+          ]
+        },
+        {
+          "name": "frame:scales",
+          "original_name": "frame:scales",
+          "file": "frame/scales.lsp",
+          "params": [],
+          "locals": [],
+          "description": "默认比例表（1:1 ~ 1:1000）。",
+          "returns": "list - 比例表 (1 5 10 20 25 30 40 50 70 100 120 150 200 250 300 400 500 1000)",
+          "examples": [
+            "(frame:scales) => (1 5 10 20 25 30 40 50 70 100 120 150 200 250 300 400 500 1000)"
           ],
           "dependencies": []
         }
@@ -18623,6 +18889,266 @@
       "returns": "String",
       "examples": [
         "(filename:replace-special \\\":s->l.lsp\\\")"
+      ],
+      "dependencies": []
+    },
+    "frame:aliases": {
+      "name": "frame:aliases",
+      "original_name": "frame:aliases",
+      "file": "frame/aliases.lsp",
+      "params": [],
+      "locals": [],
+      "description": "图框属性块字段的默认别名表（语义字段 → 常见 tag，匹配时大小写不敏感）。",
+      "returns": "list - 别名表 ((\\\"title\\\" \\\"图名\\\" ...) (\\\"number\\\" ...) ...)",
+      "examples": [
+        "(frame:aliases) => ((\\\"title\\\" \\\"图名\\\" \\\"TITLE\\\" ...) ...)"
+      ],
+      "dependencies": []
+    },
+    "frame:bbox-dedupe": {
+      "name": "frame:bbox-dedupe",
+      "original_name": "frame:bbox-dedupe",
+      "file": "frame/bbox-dedupe.lsp",
+      "params": [
+        "boxes"
+      ],
+      "locals": [
+        "norm",
+        "i",
+        "j",
+        "res",
+        "a",
+        "b",
+        "ax",
+        "ay",
+        "aw",
+        "ah",
+        "bw",
+        "bh",
+        "drop"
+      ],
+      "description": "去除被其它框完全包含的内框（中心在对方内且尺寸不更大），返回剩余框表。",
+      "returns": "list - 剩余框表，元素规范化为 (xmin ymin xmax ymax)",
+      "examples": [
+        "(frame:bbox-dedupe '((0 0 84100 59400) (0 0 80600 57400))) => ((0 0 84100 59400))"
+      ],
+      "dependencies": []
+    },
+    "frame:box": {
+      "name": "frame:box",
+      "original_name": "frame:box",
+      "file": "frame/box.lsp",
+      "params": [
+        "w",
+        "h",
+        "scales",
+        "tol-ratio",
+        "tol-len"
+      ],
+      "locals": [
+        "m",
+        "s",
+        "l"
+      ],
+      "description": "返回图幅描述 alist（name/elongation/scale/ratio），供上层组装。可选参数传 nil 用默认值。",
+      "returns": "list - alist；不匹配返回 nil",
+      "examples": [
+        "(frame:box 84100 59400 nil nil nil) =>",
+        "  ((\\\"name\\\" . \\\"A1\\\") (\\\"elongation\\\" . \\\"\\\") (\\\"scale\\\" . 100) (\\\"ratio\\\" . 1.4158))"
+      ],
+      "dependencies": [
+        "frame:*"
+      ]
+    },
+    "frame:elongations": {
+      "name": "frame:elongations",
+      "original_name": "frame:elongations",
+      "file": "frame/elongations.lsp",
+      "params": [],
+      "locals": [],
+      "description": "加长标记表，与 (frame:ratios) 一一对应，第一项为空串表示标准图幅。",
+      "returns": "list - 加长标记表 (\\\"\\\" \\\"+1/4\\\" \\\"+1/2\\\" \\\"+3/4\\\" \\\"+1\\\" \\\"+5/4\\\" \\\"+3/2\\\")",
+      "examples": [
+        "(frame:elongations) => (\\\"\\\" \\\"+1/4\\\" \\\"+1/2\\\" \\\"+3/4\\\" \\\"+1\\\" \\\"+5/4\\\" \\\"+3/2\\\")"
+      ],
+      "dependencies": []
+    },
+    "frame:fields": {
+      "name": "frame:fields",
+      "original_name": "frame:fields",
+      "file": "frame/fields.lsp",
+      "params": [
+        "attrs",
+        "aliases"
+      ],
+      "locals": [
+        "res",
+        "a",
+        "tag",
+        "val",
+        "s",
+        "e",
+        "al"
+      ],
+      "description": "将图框属性块 tag→value 归一化为语义字段 alist（只含命中字段）。原始 tag→value 由调用方完整保留，本函数不丢弃未知 tag。aliases 传 nil 用默认值。",
+      "returns": "list - ((\\\"title\\\" . \\\"...\\\") ...)；无命中返回 nil",
+      "examples": [
+        "(frame:fields '((\\\"图名\\\" . \\\"车库\\\") (\\\"DWGNO.\\\" . \\\"建施-09\\\")) nil) =>",
+        "  ((\\\"title\\\" . \\\"车库\\\") (\\\"number\\\" . \\\"建施-09\\\"))"
+      ],
+      "dependencies": [
+        "frame:*"
+      ]
+    },
+    "frame:heights": {
+      "name": "frame:heights",
+      "original_name": "frame:heights",
+      "file": "frame/heights.lsp",
+      "params": [],
+      "locals": [],
+      "description": "标准图框短边高度表（A4→A0），单位 mm。",
+      "returns": "list - 短边高度表 (210 297 420 594 841)",
+      "examples": [
+        "(frame:heights) => (210 297 420 594 841)"
+      ],
+      "dependencies": []
+    },
+    "frame:match": {
+      "name": "frame:match",
+      "original_name": "frame:match",
+      "file": "frame/match.lsp",
+      "params": [
+        "w",
+        "h",
+        "scales",
+        "tol-ratio",
+        "tol-len"
+      ],
+      "locals": [],
+      "description": "按尺寸匹配标准/加长图框，返回首个（最大图幅、最小比例）解读。可选位传 nil 表示用默认值。",
+      "returns": "list - (图幅名 加长标记 比例)；不匹配返回 nil",
+      "examples": [
+        "(frame:match 84100 59400 nil nil nil) => (\\\"A1\\\" \\\"\\\" 100)"
+      ],
+      "dependencies": [
+        "frame:*"
+      ]
+    },
+    "frame:match-all": {
+      "name": "frame:match-all",
+      "original_name": "frame:match-all",
+      "file": "frame/match-all.lsp",
+      "params": [
+        "w",
+        "h",
+        "scales",
+        "tol-ratio",
+        "tol-len"
+      ],
+      "locals": [
+        "s",
+        "l",
+        "r",
+        "rt",
+        "eg",
+        "hs",
+        "ns",
+        "k",
+        "j",
+        "m",
+        "res"
+      ],
+      "description": "返回所有几何一致的图框解读 (图幅名 加长标记 比例)，按标准图幅面积（大图、小比例）降序。\n同一矩形可有多种解读（例如 1:100 的 A1 与 1:200 的 A3 是同一个矩形），几何无法区分，\n调用方应结合图签属性 (frame:fields) 或图内比例文字定夺。可选位传 nil 用默认值。",
+      "returns": "list - 解读表；不匹配返回 nil",
+      "examples": [
+        "(frame:match-all 84000 59400 nil nil nil) => ((\\\"A1\\\" \\\"\\\" 100) (\\\"A3\\\" \\\"\\\" 200))"
+      ],
+      "dependencies": [
+        "frame:*"
+      ]
+    },
+    "frame:names": {
+      "name": "frame:names",
+      "original_name": "frame:names",
+      "file": "frame/names.lsp",
+      "params": [],
+      "locals": [],
+      "description": "标准图幅名表（A4→A0），与 (frame:heights) 一一对应。",
+      "returns": "list - 图幅名表 (\\\"A4\\\" \\\"A3\\\" \\\"A2\\\" \\\"A1\\\" \\\"A0\\\")",
+      "examples": [
+        "(frame:names) => (\\\"A4\\\" \\\"A3\\\" \\\"A2\\\" \\\"A1\\\" \\\"A0\\\")"
+      ],
+      "dependencies": []
+    },
+    "frame:p": {
+      "name": "frame:p",
+      "original_name": "frame:p",
+      "file": "frame/p.lsp",
+      "params": [
+        "pts",
+        "scales",
+        "tol-ratio",
+        "tol-len"
+      ],
+      "locals": [
+        "sp",
+        "n",
+        "xmn",
+        "xmx",
+        "ymn",
+        "ymx",
+        "w",
+        "h",
+        "d1",
+        "d2",
+        "tol"
+      ],
+      "description": "判断点表是否为矩形图框：对角线等长（矩形）且尺寸匹配图幅。可选参数传 nil 用默认值。",
+      "returns": "T 或 nil",
+      "examples": [
+        "(frame:p '((0 0) (84100 0) (84100 59400) (0 59400)) nil nil nil) => T"
+      ],
+      "dependencies": [
+        "frame:*"
+      ]
+    },
+    "frame:ratios": {
+      "name": "frame:ratios",
+      "original_name": "frame:ratios",
+      "file": "frame/ratios.lsp",
+      "params": [],
+      "locals": [],
+      "description": "加长图幅的宽高比表（长边/短边），与 (frame:elongations) 一一对应。",
+      "returns": "list - 宽高比表 (1.41429 1.76786 2.12143 2.4750 2.82857 3.18214 3.53571)",
+      "examples": [
+        "(frame:ratios) => (1.41429 1.76786 2.12143 2.475 2.82857 3.18214 3.53571)"
+      ],
+      "dependencies": []
+    },
+    "frame:readme": {
+      "name": "frame:readme",
+      "original_name": "frame:readme",
+      "file": "frame/readme.lsp",
+      "params": [],
+      "locals": [],
+      "description": "图框识别相关函数。使用 (require 'frame:*)",
+      "returns": "",
+      "examples": [],
+      "dependencies": [
+        "frame:*",
+        "frame:*"
+      ]
+    },
+    "frame:scales": {
+      "name": "frame:scales",
+      "original_name": "frame:scales",
+      "file": "frame/scales.lsp",
+      "params": [],
+      "locals": [],
+      "description": "默认比例表（1:1 ~ 1:1000）。",
+      "returns": "list - 比例表 (1 5 10 20 25 30 40 50 70 100 120 150 200 250 300 400 500 1000)",
+      "examples": [
+        "(frame:scales) => (1 5 10 20 25 30 40 50 70 100 120 150 200 250 300 400 500 1000)"
       ],
       "dependencies": []
     },
