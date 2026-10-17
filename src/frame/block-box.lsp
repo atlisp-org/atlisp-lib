@@ -13,6 +13,9 @@
   (if (= 'ENAME (type blkname))
       (setq blkname (entity:getdxf blkname 2)))
   (if (and (p:stringp blkname)
+	   ;; 防拖死：模型/图纸空间块含全部实体；超大块（如天正符号库）逐实体取盒会卡住 CAD
+	   (not (member (strcase blkname) '("*MODEL_SPACE" "*PAPER_SPACE")))
+	   (not (wcmatch blkname "`**"))
 	   (setq ents (vl-remove-if-not
 		       '(lambda (x / ty a)
 			 (setq ty (entity:getdxf x 0))
@@ -28,6 +31,7 @@
 				((= ty "INSERT") t)
 				(t nil))))
 		       (block:ent-list blkname)))
+	   (<= (length ents) 2000)
 	   (setq box (pickset:getbox ents 0)))
       (progn
 	(setq p1 (car box)
