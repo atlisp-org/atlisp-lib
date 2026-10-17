@@ -2,8 +2,8 @@
   "_meta": {
     "generated": "2026-05-13",
     "total_categories": 64,
-    "total_functions": 875,
-    "total_with_documentation": 690,
+    "total_functions": 876,
+    "total_with_documentation": 691,
     "total_without_documentation": 185,
     "description": "@lisp 函数库 - AI Agent 可读清单",
     "naming_convention": "category:function-name (e.g. m:gcd, entity:getdxf)",
@@ -4598,7 +4598,7 @@
     },
     "frame": {
       "description": "图框识别相关函数。使用 (require 'frame:*)",
-      "count": 13,
+      "count": 14,
       "functions": [
         {
           "name": "frame:aliases",
@@ -4845,6 +4845,37 @@
           "dependencies": [
             "frame:*",
             "frame:*"
+          ]
+        },
+        {
+          "name": "frame:ref-p",
+          "original_name": "frame:ref-p",
+          "file": "frame/ref-p.lsp",
+          "params": [
+            "ref",
+            "scales",
+            "tol-ratio",
+            "tol-len"
+          ],
+          "locals": [
+            "box",
+            "p1",
+            "p2",
+            "w",
+            "h",
+            "info"
+          ],
+          "description": "判断一个**块参照**（INSERT）是否为图框：取其世界包围盒，再按标准图幅判定。\n与 frame:box 使用同一套表、同一套容差、同一个\\\"歧义取大图幅\\\"规则。\n返回 alist 在 frame:box 的基础上追加 box/width/height，便于调用方直接标记或统计。\n可选位传 nil 表示用默认值（AutoLISP 无可选参数）。",
+          "returns": "list - alist：name/elongation/scale/ratio/box/width/height；不是图框返回 nil",
+          "examples": [
+            "(frame:ref-p (car (entsel)) nil nil nil) =>",
+            "  ((\\\"name\\\" . \\\"A2\\\") (\\\"elongation\\\" . \\\"\\\") (\\\"scale\\\" . 100) (\\\"ratio\\\" . 1.4143)",
+            "   (\\\"box\\\" . ((0.0 0.0 0.0) (59400.0 42000.0 0.0)))",
+            "   (\\\"width\\\" . 59400.0) (\\\"height\\\" . 42000.0))"
+          ],
+          "dependencies": [
+            "frame:*",
+            "entity:*"
           ]
         },
         {
@@ -19137,6 +19168,37 @@
       "dependencies": [
         "frame:*",
         "frame:*"
+      ]
+    },
+    "frame:ref-p": {
+      "name": "frame:ref-p",
+      "original_name": "frame:ref-p",
+      "file": "frame/ref-p.lsp",
+      "params": [
+        "ref",
+        "scales",
+        "tol-ratio",
+        "tol-len"
+      ],
+      "locals": [
+        "box",
+        "p1",
+        "p2",
+        "w",
+        "h",
+        "info"
+      ],
+      "description": "判断一个**块参照**（INSERT）是否为图框：取其世界包围盒，再按标准图幅判定。\n与 frame:box 使用同一套表、同一套容差、同一个\\\"歧义取大图幅\\\"规则。\n返回 alist 在 frame:box 的基础上追加 box/width/height，便于调用方直接标记或统计。\n可选位传 nil 表示用默认值（AutoLISP 无可选参数）。",
+      "returns": "list - alist：name/elongation/scale/ratio/box/width/height；不是图框返回 nil",
+      "examples": [
+        "(frame:ref-p (car (entsel)) nil nil nil) =>",
+        "  ((\\\"name\\\" . \\\"A2\\\") (\\\"elongation\\\" . \\\"\\\") (\\\"scale\\\" . 100) (\\\"ratio\\\" . 1.4143)",
+        "   (\\\"box\\\" . ((0.0 0.0 0.0) (59400.0 42000.0 0.0)))",
+        "   (\\\"width\\\" . 59400.0) (\\\"height\\\" . 42000.0))"
+      ],
+      "dependencies": [
+        "frame:*",
+        "entity:*"
       ]
     },
     "frame:scales": {
