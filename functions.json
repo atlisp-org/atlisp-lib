@@ -2,8 +2,8 @@
   "_meta": {
     "generated": "2026-05-13",
     "total_categories": 64,
-    "total_functions": 876,
-    "total_with_documentation": 691,
+    "total_functions": 881,
+    "total_with_documentation": 696,
     "total_without_documentation": 185,
     "description": "@lisp 函数库 - AI Agent 可读清单",
     "naming_convention": "category:function-name (e.g. m:gcd, entity:getdxf)",
@@ -4598,7 +4598,7 @@
     },
     "frame": {
       "description": "图框识别相关函数。使用 (require 'frame:*)",
-      "count": 14,
+      "count": 19,
       "functions": [
         {
           "name": "frame:aliases",
@@ -4641,6 +4641,35 @@
             "(frame:bbox-dedupe '((0 0 84100 59400) (0 0 80600 57400))) => ((0 0 84100 59400))"
           ],
           "dependencies": []
+        },
+        {
+          "name": "frame:block-box",
+          "original_name": "frame:block-box",
+          "file": "frame/block-box.lsp",
+          "params": [
+            "blkname"
+          ],
+          "locals": [
+            "ents",
+            "sel",
+            "box",
+            "p1",
+            "p2",
+            "w",
+            "h",
+            "m"
+          ],
+          "description": "取块定义内**图框轮廓**的包围盒（块坐标系，1:1）。\n只统计可见的轴对齐 LINE（0/90/180/270）、顶点数 <8 的 LWPOLYLINE、INSERT；\n先取一次盒，再只保留长度 >= 0.9 x min(宽,高) 的 LINE（贯通边线）后重算盒。\n这样标题栏内部的短细线不会把盒撑大、也不会把盒缩小。\n来源：private-packages/sd1t 的 sd1t:frame-p 内实体筛选思路（此处改为更严格的贯通线判据）。",
+          "returns": "list - (左下 右上)；块不存在或无有效几何返回 nil",
+          "examples": [
+            "(frame:block-box \\\"A2\\\") => ((0.0 0.0 0.0) (594.0 420.0 0.0))"
+          ],
+          "dependencies": [
+            "block:*",
+            "pickset:*",
+            "curve:*",
+            "entity:*"
+          ]
         },
         {
           "name": "frame:box",
@@ -4821,6 +4850,32 @@
           ]
         },
         {
+          "name": "frame:pair-fields",
+          "original_name": "frame:pair-fields",
+          "file": "frame/pair-fields.lsp",
+          "params": [
+            "items",
+            "keys",
+            "row-tol"
+          ],
+          "locals": [
+            "key-items",
+            "val-items",
+            "res",
+            "key",
+            "cand",
+            "best",
+            "left"
+          ],
+          "description": "从 `items` 里按关键词配出「键 → 值」，用于解析图签/标题栏。\nitems：((文本 点) ...)，点用 (x y z)；\nkeys：逗号分隔的通配符（wcmatch 语法），命中者视为「键」；\nrow-tol：同排容差（建议 1.5 x 字高），nil 视作 0（只认同 y）。\n\n配对规则（来源：private-packages/sd1t 的 sd1t:get-frame-info-from-old）：\n1. 值必须与键**同一排**（|dy| <= row-tol）且在键**右侧**（x 更大），取最近的一个；\n2. **反向校验**：该值左侧最近的键必须还是这个键 —— 多列标题栏里这一步能挡掉交叉错配。\n返回 ((键文本 值文本 值点) ...)；没有可配的返回 nil。",
+          "returns": "list - ((键 值 点) ...) 或 nil",
+          "examples": [
+            "(frame:pair-fields '((\\\"图名\\\" (0 0 0)) (\\\"车库平面图\\\" (100 0 0))) \\\"*图名*\\\" 10.0)",
+            "  => ((\\\"图名\\\" \\\"车库平面图\\\" (100.0 0.0 0.0)))"
+          ],
+          "dependencies": []
+        },
+        {
           "name": "frame:ratios",
           "original_name": "frame:ratios",
           "file": "frame/ratios.lsp",
@@ -4845,6 +4900,32 @@
           "dependencies": [
             "frame:*",
             "frame:*"
+          ]
+        },
+        {
+          "name": "frame:ref-box",
+          "original_name": "frame:ref-box",
+          "file": "frame/ref-box.lsp",
+          "params": [
+            "ref"
+          ],
+          "locals": [
+            "box",
+            "bname",
+            "bbox",
+            "pts",
+            "base"
+          ],
+          "description": "取块参照的**世界**包围盒。\n`entity:getbox` 失败时（个别块参照取不到 boundingbox）回退到块内轮廓盒\n（`frame:block-box`，块坐标系）再按插入点/旋转/缩放做 BCS->WCS 变换，\n四个角都变换后取轴对齐包围盒（因此任意旋转角度也成立）。\n来源：private-packages/sd1t 的 sd1t:get-insert-box / get-insert-box-by-subents。",
+          "returns": "list - (左下 右上)；失败返回 nil",
+          "examples": [
+            "(frame:ref-box (car (entsel)))"
+          ],
+          "dependencies": [
+            "frame:*",
+            "entity:*",
+            "block:*",
+            "point:*"
           ]
         },
         {
@@ -4890,6 +4971,55 @@
             "(frame:scales) => (1 5 10 20 25 30 40 50 70 100 120 150 200 250 300 400 500 1000)"
           ],
           "dependencies": []
+        },
+        {
+          "name": "frame:title-block-p",
+          "original_name": "frame:title-block-p",
+          "file": "frame/title-block-p.lsp",
+          "params": [
+            "ref",
+            "keys"
+          ],
+          "locals": [
+            "bname",
+            "ents",
+            "pat"
+          ],
+          "description": "判断块（参照或块定义名）内是否含**图签类文字**，用来挡住「尺寸偶然命中标准图幅」的符号块。\n默认关键词：有限公司 / 工程名称 / 项目名称 / 图名 / 图号 / 名称（`keys` 传 nil 用默认，\n可用逗号分隔的通配符覆盖）。只看文字内容，不依赖属性块。\n来源：private-packages/sd1t 的 sd1t:frame-p 里用 `*有限公司,*名称` 做文字指纹的思路（关键词改为可配）。",
+          "returns": "T / nil",
+          "examples": [
+            "(frame:title-block-p (car (entsel)) nil)"
+          ],
+          "dependencies": [
+            "block:*",
+            "entity:*"
+          ]
+        },
+        {
+          "name": "frame:title-fields",
+          "original_name": "frame:title-fields",
+          "file": "frame/title-fields.lsp",
+          "params": [
+            "frame-pts",
+            "keys"
+          ],
+          "locals": [
+            "pts",
+            "ss",
+            "items",
+            "h",
+            "hh",
+            "tol"
+          ],
+          "description": "在图框四点范围内取文字，按 `frame:pair-fields` 解析出图签键值（图名/图号/比例/日期…）。\nframe-pts：图框四点（世界坐标，形状同 frame:p 的入参）；\nkeys：键的通配符（逗号分隔），nil 用默认（图名/图号/比例/日期/设计/审核/工程名称）。\n同排容差取 `1.5 x 框内文字字高中位数`，对大小字混排的标题栏也够用。\n返回 ((键 值 点) ...)；框内没有文字或无可配对项返回 nil。",
+          "returns": "list - ((键 值 点) ...) 或 nil",
+          "examples": [
+            "(frame:title-fields pts \\\"*图名*,*图号*,*比例*\\\")"
+          ],
+          "dependencies": [
+            "frame:*",
+            "string:*"
+          ]
         }
       ]
     },
@@ -18965,6 +19095,35 @@
       ],
       "dependencies": []
     },
+    "frame:block-box": {
+      "name": "frame:block-box",
+      "original_name": "frame:block-box",
+      "file": "frame/block-box.lsp",
+      "params": [
+        "blkname"
+      ],
+      "locals": [
+        "ents",
+        "sel",
+        "box",
+        "p1",
+        "p2",
+        "w",
+        "h",
+        "m"
+      ],
+      "description": "取块定义内**图框轮廓**的包围盒（块坐标系，1:1）。\n只统计可见的轴对齐 LINE（0/90/180/270）、顶点数 <8 的 LWPOLYLINE、INSERT；\n先取一次盒，再只保留长度 >= 0.9 x min(宽,高) 的 LINE（贯通边线）后重算盒。\n这样标题栏内部的短细线不会把盒撑大、也不会把盒缩小。\n来源：private-packages/sd1t 的 sd1t:frame-p 内实体筛选思路（此处改为更严格的贯通线判据）。",
+      "returns": "list - (左下 右上)；块不存在或无有效几何返回 nil",
+      "examples": [
+        "(frame:block-box \\\"A2\\\") => ((0.0 0.0 0.0) (594.0 420.0 0.0))"
+      ],
+      "dependencies": [
+        "block:*",
+        "pickset:*",
+        "curve:*",
+        "entity:*"
+      ]
+    },
     "frame:box": {
       "name": "frame:box",
       "original_name": "frame:box",
@@ -19143,6 +19302,32 @@
         "frame:*"
       ]
     },
+    "frame:pair-fields": {
+      "name": "frame:pair-fields",
+      "original_name": "frame:pair-fields",
+      "file": "frame/pair-fields.lsp",
+      "params": [
+        "items",
+        "keys",
+        "row-tol"
+      ],
+      "locals": [
+        "key-items",
+        "val-items",
+        "res",
+        "key",
+        "cand",
+        "best",
+        "left"
+      ],
+      "description": "从 `items` 里按关键词配出「键 → 值」，用于解析图签/标题栏。\nitems：((文本 点) ...)，点用 (x y z)；\nkeys：逗号分隔的通配符（wcmatch 语法），命中者视为「键」；\nrow-tol：同排容差（建议 1.5 x 字高），nil 视作 0（只认同 y）。\n\n配对规则（来源：private-packages/sd1t 的 sd1t:get-frame-info-from-old）：\n1. 值必须与键**同一排**（|dy| <= row-tol）且在键**右侧**（x 更大），取最近的一个；\n2. **反向校验**：该值左侧最近的键必须还是这个键 —— 多列标题栏里这一步能挡掉交叉错配。\n返回 ((键文本 值文本 值点) ...)；没有可配的返回 nil。",
+      "returns": "list - ((键 值 点) ...) 或 nil",
+      "examples": [
+        "(frame:pair-fields '((\\\"图名\\\" (0 0 0)) (\\\"车库平面图\\\" (100 0 0))) \\\"*图名*\\\" 10.0)",
+        "  => ((\\\"图名\\\" \\\"车库平面图\\\" (100.0 0.0 0.0)))"
+      ],
+      "dependencies": []
+    },
     "frame:ratios": {
       "name": "frame:ratios",
       "original_name": "frame:ratios",
@@ -19168,6 +19353,32 @@
       "dependencies": [
         "frame:*",
         "frame:*"
+      ]
+    },
+    "frame:ref-box": {
+      "name": "frame:ref-box",
+      "original_name": "frame:ref-box",
+      "file": "frame/ref-box.lsp",
+      "params": [
+        "ref"
+      ],
+      "locals": [
+        "box",
+        "bname",
+        "bbox",
+        "pts",
+        "base"
+      ],
+      "description": "取块参照的**世界**包围盒。\n`entity:getbox` 失败时（个别块参照取不到 boundingbox）回退到块内轮廓盒\n（`frame:block-box`，块坐标系）再按插入点/旋转/缩放做 BCS->WCS 变换，\n四个角都变换后取轴对齐包围盒（因此任意旋转角度也成立）。\n来源：private-packages/sd1t 的 sd1t:get-insert-box / get-insert-box-by-subents。",
+      "returns": "list - (左下 右上)；失败返回 nil",
+      "examples": [
+        "(frame:ref-box (car (entsel)))"
+      ],
+      "dependencies": [
+        "frame:*",
+        "entity:*",
+        "block:*",
+        "point:*"
       ]
     },
     "frame:ref-p": {
@@ -19213,6 +19424,55 @@
         "(frame:scales) => (1 5 10 20 25 30 40 50 70 100 120 150 200 250 300 400 500 1000)"
       ],
       "dependencies": []
+    },
+    "frame:title-block-p": {
+      "name": "frame:title-block-p",
+      "original_name": "frame:title-block-p",
+      "file": "frame/title-block-p.lsp",
+      "params": [
+        "ref",
+        "keys"
+      ],
+      "locals": [
+        "bname",
+        "ents",
+        "pat"
+      ],
+      "description": "判断块（参照或块定义名）内是否含**图签类文字**，用来挡住「尺寸偶然命中标准图幅」的符号块。\n默认关键词：有限公司 / 工程名称 / 项目名称 / 图名 / 图号 / 名称（`keys` 传 nil 用默认，\n可用逗号分隔的通配符覆盖）。只看文字内容，不依赖属性块。\n来源：private-packages/sd1t 的 sd1t:frame-p 里用 `*有限公司,*名称` 做文字指纹的思路（关键词改为可配）。",
+      "returns": "T / nil",
+      "examples": [
+        "(frame:title-block-p (car (entsel)) nil)"
+      ],
+      "dependencies": [
+        "block:*",
+        "entity:*"
+      ]
+    },
+    "frame:title-fields": {
+      "name": "frame:title-fields",
+      "original_name": "frame:title-fields",
+      "file": "frame/title-fields.lsp",
+      "params": [
+        "frame-pts",
+        "keys"
+      ],
+      "locals": [
+        "pts",
+        "ss",
+        "items",
+        "h",
+        "hh",
+        "tol"
+      ],
+      "description": "在图框四点范围内取文字，按 `frame:pair-fields` 解析出图签键值（图名/图号/比例/日期…）。\nframe-pts：图框四点（世界坐标，形状同 frame:p 的入参）；\nkeys：键的通配符（逗号分隔），nil 用默认（图名/图号/比例/日期/设计/审核/工程名称）。\n同排容差取 `1.5 x 框内文字字高中位数`，对大小字混排的标题栏也够用。\n返回 ((键 值 点) ...)；框内没有文字或无可配对项返回 nil。",
+      "returns": "list - ((键 值 点) ...) 或 nil",
+      "examples": [
+        "(frame:title-fields pts \\\"*图名*,*图号*,*比例*\\\")"
+      ],
+      "dependencies": [
+        "frame:*",
+        "string:*"
+      ]
     },
     "func:calls": {
       "name": "func:calls",

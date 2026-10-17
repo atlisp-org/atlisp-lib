@@ -15,7 +15,8 @@
       (setq ref (vlax-vla-object->ename ref)))
   (if (and ref
 	   (= "INSERT" (cdr (assoc 0 (entget ref))))
-	   (setq box (entity:getbox ref 0))
+	   ;; 用 frame:ref-box：entity:getbox 失败时会回退到「块内轮廓盒 + BCS->WCS」
+	   (setq box (frame:ref-box ref))
 	   (setq p1 (car box)
 		 p2 (cadr box))
 	   (> (min (setq w (abs (- (car p2) (car p1))))
