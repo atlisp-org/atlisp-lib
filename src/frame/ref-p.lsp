@@ -22,7 +22,14 @@
 	   (> (min (setq w (abs (- (car p2) (car p1))))
 		   (setq h (abs (- (cadr p2) (cadr p1)))))
 	      0.0)
-	   (setq info (frame:box w h scales tol-ratio tol-len)))
+	   ;; 快速排除：短边不在 [min(高)x min(比例), max(高)x max(比例)x max(加长比)] 区间内
+	   ;; 的参照不可能是图框（绝大多数符号块在这一步就被挡掉，不必进 frame:box 的 630 次比较）
+	   (let ((scls (if scales scales (frame:scales))))
+	     (and (<= (* (apply 'min (frame:heights)) (apply 'min scls))
+		      (min w h))
+		  (>= (* (apply 'max (frame:heights)) (apply 'max scls) (apply 'max (frame:ratios)))
+		      (min w h))
+		  (setq info (frame:box w h scales tol-ratio tol-len)))))
       (append info
 	      (list (cons "box" box)
 		    (cons "width" w)
