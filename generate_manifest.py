@@ -4,6 +4,7 @@
 import os
 import json
 import re
+import datetime
 from collections import OrderedDict
 
 SRC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
@@ -213,7 +214,7 @@ def generate_manifest():
 
     manifest = OrderedDict([
         ("_meta", OrderedDict([
-            ("generated", "2026-05-13"),
+            ("generated", datetime.date.today().isoformat()),
             ("total_categories", len(sorted_categories)),
             ("total_functions", stats["total_files"]),
             ("total_with_documentation", stats["total_with_docs"]),
