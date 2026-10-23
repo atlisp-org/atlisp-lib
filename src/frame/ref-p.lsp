@@ -1,4 +1,4 @@
-(defun frame:ref-p (ref scales tol-ratio tol-len / box p1 p2 w h info)
+(defun frame:ref-p (ref scales tol-ratio tol-len / box p1 p2 w h info scls)
   "判断一个**块参照**（INSERT）是否为图框：取其世界包围盒，再按标准图幅判定。
 与 frame:box 使用同一套表、同一套容差、同一个\"歧义取大图幅\"规则。
 返回 alist 在 frame:box 的基础上追加 box/width/height，便于调用方直接标记或统计。
@@ -24,7 +24,10 @@
 	      0.0)
 	   ;; 快速排除：短边不在 [min(高)x min(比例), max(高)x max(比例)x max(加长比)] 区间内
 	   ;; 的参照不可能是图框（绝大多数符号块在这一步就被挡掉，不必进 frame:box 的 630 次比较）
-	   (let ((scls (if scales scales (frame:scales))))
+	   ;; 注意：AutoLISP 没有 let，必须用 progn + setq（曾误用 let，CAD 报
+	   ;; 「no function definition: SCLS」，导致本函数与所有调用方（at-plot 块图框识别）全部失效）
+	   (progn
+	     (setq scls (if scales scales (frame:scales)))
 	     (and (<= (* (apply 'min (frame:heights)) (apply 'min scls))
 		      (min w h))
 		  (>= (* (apply 'max (frame:heights)) (apply 'max scls) (apply 'max (frame:ratios)))
