@@ -1,0 +1,12 @@
+(defun library:--parse (row / f)
+  "TSV 行 → alist。字段顺序见 server/scripts/library/build_index.py 的 write_tsv。"
+  (setq f (library:--fields row))
+  (list (cons "id" (nth 0 f))
+	(cons "name" (nth 1 f))
+	(cons "disc" (nth 2 f))
+	(cons "pyi" (nth 3 f))
+	(cons "off" (list (atof (nth 4 f)) (atof (nth 5 f))))
+	(cons "size" (list (atof (nth 6 f)) (atof (nth 7 f))))
+	(cons "units" (atoi (nth 8 f)))
+	(cons "png" (= 1 (atoi (nth 9 f))))
+	(cons "dup" (= 1 (atoi (nth 10 f))))))
