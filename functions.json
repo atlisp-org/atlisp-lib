@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "generated": "2026-10-21",
-    "total_categories": 64,
-    "total_functions": 881,
-    "total_with_documentation": 696,
-    "total_without_documentation": 185,
+    "generated": "2026-10-26",
+    "total_categories": 65,
+    "total_functions": 902,
+    "total_with_documentation": 715,
+    "total_without_documentation": 187,
     "description": "@lisp 函数库 - AI Agent 可读清单",
     "naming_convention": "category:function-name (e.g. m:gcd, entity:getdxf)",
     "dependency_syntax": "(require 'category:*) 或 (require '(cat1:* cat2:*))"
@@ -191,7 +191,7 @@
           "description": "附着外部参照。浩辰CAD,中望CAD以块方式插入。",
           "returns": "",
           "examples": [
-            "(block:attach \\\"D:/a.dwg\\"
+            "(block:attach \\\"D:/a.dwg\\\"\n(getpoint)\n0 1)"
           ],
           "dependencies": []
         },
@@ -1917,7 +1917,7 @@
           "description": "开始 dcl 容器类控件。与 dcl:end-cluster 成对使用。cluster-type: row,column,boxed_row,boxed_column,boxed_radio_row,boxed_radio_column",
           "returns": "",
           "examples": [
-            "(dcl:begin-cluster \\\"row\\"
+            "(dcl:begin-cluster \\\"row\\\"\n\\\"\\\")(progn (dcl:mtext \\\"mt\\\"\n8 100 )(dcl:paging t)\n(dcl:end-cluster))"
           ],
           "dependencies": []
         },
@@ -1934,7 +1934,7 @@
           "description": "dcl 按钮。",
           "returns": "",
           "examples": [
-            "(dcl:button \\\"btn1\\"
+            "(dcl:button \\\"btn1\\\"\n\\\"Button1\\\"\n\\\"\\\")"
           ],
           "dependencies": []
         },
@@ -1958,7 +1958,7 @@
           "description": "创建 DCL 可编辑表格.\\n参数: 1. key: 标识\\n      2. rows:显示行数，\\n      3. columns 显示列数(不大于26), \\n      4. show-line-number? : 是否显示行号， \\n      5. show-column-number?  : 是否显示列号A~Z，\\n      6. show-scrollbar? : 是否显示竖向滚动条. \\n      7. fixed-title? ,在第一行固定显示标题。\\n\\ntile-key: scrollbar header1 header2 headern, A1 B1 ... Z1 , A2 B2 ... Z2 , A99 B99 ... Z99 ......\\nModel部: tbl-widths: 列宽表;cell-data 列表数据;\\nControl部: (cb-scrollbar)",
           "returns": "DCL格式字符串",
           "examples": [
-            "(dcl:cell \\\"cell1\\"
+            "(dcl:cell \\\"cell1\\\"\n10 8 t t t t)"
           ],
           "dependencies": []
         },
@@ -2077,7 +2077,7 @@
           "description": "dcl 图像控件。",
           "returns": "",
           "examples": [
-            "(dcl:img \\\"img1 10 5)"
+            "(dcl:img \\\"img1\\\" 10 5)"
           ],
           "dependencies": []
         },
@@ -2194,7 +2194,7 @@
           "description": "dcl 进度条。",
           "returns": "",
           "examples": [
-            "(dcl:progress-bar \\\"pbar1\\"
+            "(dcl:progress-bar \\\"pbar1\\\"\n\\\"\\\"\nt)"
           ],
           "dependencies": []
         },
@@ -2229,7 +2229,7 @@
           "description": "给 mtext 控件赋值，自动换行。当 value 的长度大于 mtext 可以容纳的长度时，结尾加 ... 号。",
           "returns": "",
           "examples": [
-            "(dcl:set-mtext \\\"mt\\"
+            "(dcl:set-mtext \\\"mt\\\"\n\\\"给 mtext 控件赋值，自动换行。当 value 的长度大于 mtext 可以容纳的长度时，结尾加 ... 号。\\\")"
           ],
           "dependencies": []
         },
@@ -2249,7 +2249,7 @@
           "description": "设置 dcl 进度条的值。",
           "returns": "",
           "examples": [
-            "(dcl:set-progressbar \\\"pbar1\\"
+            "(dcl:set-progressbar \\\"pbar1\\\"\n0.5)"
           ],
           "dependencies": []
         },
@@ -2423,7 +2423,7 @@
           "description": "生成一个TEXT实体,entity:make-text参数简化版",
           "returns": "return:文字图元名",
           "examples": [
-            "example:(entity:addtext \\\"文字\\"
+            "example:(entity:addtext \\\"文字\\\"\n(getpoint)\n3 0 11)"
           ],
           "dependencies": []
         },
@@ -2494,7 +2494,7 @@
           "description": "更改指定字体样式的字体\\n参数:\\nTextStyleName:字体样式名称\\nFontName:字体名字\\nBigFontName:大字体名字",
           "returns": "无",
           "examples": [
-            "(entity:ChangeTextStyle \\\"STANDARD\\"
+            "(entity:ChangeTextStyle \\\"STANDARD\\\"\n\\\"SIMfang.TTF\\\"\n\\\"\\\")\\n(entity:Change-TextStyle \\\"STANDARD\\\"\n\\\"simplex.shx\\\"\n\\\"dayuxp.shx\\\")"
           ],
           "dependencies": []
         },
@@ -2625,7 +2625,7 @@
           "description": "验证字体样式是否存在，若不存在，则新建字体样式\\n参数：\\nst_name : 文字样式名\\nh : 字高",
           "returns": "",
           "examples": [
-            "(fontstyle_set \\\"仿宋_GB2312\\"
+            "(fontstyle_set \\\"仿宋_GB2312\\\"\n0)"
           ],
           "dependencies": []
         },
@@ -2960,7 +2960,7 @@
           "description": "创建图层\\n参数:\\nstrName:图层名\\nintColor:图层颜色\\nstrLtype:图层线型\\nbooleCur:是否置为当前图层",
           "returns": "成功返回图层名，失败返回nil",
           "examples": [
-            "(entity:make-layer \\\"Layer1\\"
+            "(entity:make-layer \\\"Layer1\\\"\n3 \\\"DASHED\\\"\nT)"
           ],
           "dependencies": []
         },
@@ -3221,7 +3221,7 @@
           "description": "生成一个TEXT单行文本.\\n参数说明：\\nfontsize: 字高\\nang: 角度\\nkgb: 宽高比\\nqx: 倾斜角\\ndqys: 对齐方式，L 左 M 中 R 右，T 上 M 中 B 下。\\n",
           "returns": "return:文字图元名",
           "examples": [
-            "example:(entity:make-text \\\"文字\\"
+            "example:(entity:make-text \\\"文字\\\"\n(getpoint)\n3 0 0.8 0 \\\"LB\\\")"
           ],
           "dependencies": []
         },
@@ -4170,7 +4170,7 @@
           "description": "说明:重命名工作表\\n参数:XLApp:已打开的excel文件对象\\n参数:Old:工作表原名\\n参数:New:工作表新名",
           "returns": "成功返回t",
           "examples": [
-            "(excel:rename-Sheet  exobj \\\"123\\"
+            "(excel:rename-Sheet  exobj \\\"123\\\"\n\\\"345\\\")"
           ],
           "dependencies": []
         },
@@ -4334,7 +4334,7 @@
           "description": "根据行列偏移量计算单元格索引\\n参数:BaseCellId:基础单元格索引，可以为A1引用格式或者行列数字列表\\n参数:rowOffset:行偏移量\\n参数:columnOffset:列偏移量",
           "returns": "A1格式的单元格索引",
           "examples": [
-            "(excel:Utils-index-offset \\\"A1\\"
+            "(excel:Utils-index-offset \\\"A1\\\"\n2 3)"
           ],
           "dependencies": []
         },
@@ -4944,7 +4944,8 @@
             "p2",
             "w",
             "h",
-            "info"
+            "info",
+            "scls"
           ],
           "description": "判断一个**块参照**（INSERT）是否为图框：取其世界包围盒，再按标准图幅判定。\n与 frame:box 使用同一套表、同一套容差、同一个\\\"歧义取大图幅\\\"规则。\n返回 alist 在 frame:box 的基础上追加 box/width/height，便于调用方直接标记或统计。\n可选位传 nil 表示用默认值（AutoLISP 无可选参数）。",
           "returns": "list - alist：name/elongation/scale/ratio/box/width/height；不是图框返回 nil",
@@ -5094,7 +5095,7 @@
     },
     "geometry": {
       "description": "",
-      "count": 16,
+      "count": 17,
       "functions": [
         {
           "name": "geometry:angle",
@@ -5126,6 +5127,17 @@
           "locals": [],
           "description": "测试两个盒子是否交叉",
           "returns": "T 交叉，nil 不交叉",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "geometry:collinear-most",
+          "original_name": "geometry:collinear-most",
+          "file": "geometry/collinear-most.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
           "examples": [],
           "dependencies": []
         },
@@ -5810,7 +5822,7 @@
             "e2"
           ],
           "description": "返回所有图层的信息",
-          "returns": "((\\\"层名\\",
+          "returns": "((\\\"层名\\\"\n状态 颜色 \\\"线型\\\")……)\\n状态：1冻结图层 2新视口冻结图层 4锁定…(其他看帮助)\\n颜色：负值为隐藏图层\\n",
           "examples": [],
           "dependencies": []
         },
@@ -6097,7 +6109,7 @@
           "description": "重命名布局名称",
           "returns": "",
           "examples": [
-            "(layout:rename \\\"布局1\\"
+            "(layout:rename \\\"布局1\\\"\n\\\"我的布局\\\")"
           ],
           "dependencies": []
         },
@@ -6141,6 +6153,324 @@
           ],
           "description": "按照当前屏幕显示的顺序返回所有布局对象",
           "returns": "布局对象列表",
+          "examples": [],
+          "dependencies": []
+        }
+      ]
+    },
+    "library": {
+      "description": "图库（atlisp.cn 在线符号库）检索与插入相关函数。使用 (require 'library:*)",
+      "count": 20,
+      "functions": [
+        {
+          "name": "library:by-block-name",
+          "original_name": "library:by-block-name",
+          "file": "library/by-block-name.lsp",
+          "params": [
+            "name"
+          ],
+          "locals": [
+            "hit",
+            "pair",
+            "line",
+            "pos",
+            "id"
+          ],
+          "description": "按块名反查图库 id（library:insert 生成的块名 = 清洗后的 id）。\n\n参数：name 块名（如 \\\"建筑-建筑平面-平面门窗-平面门库-单扇门\\\"）\n返回：alist（同 library:search 的单项），非图库块返回 nil\n示例：(library:by-block-name (entity:getdxf (entlast) 2))",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:--disc-of",
+          "original_name": "library:--disc-of",
+          "file": "library/disc-of.lsp",
+          "params": [
+            "id"
+          ],
+          "locals": [
+            "pos"
+          ],
+          "description": "取 id 的第一段（专业）。",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:--download",
+          "original_name": "library:--download",
+          "file": "library/download.lsp",
+          "params": [
+            "id",
+            "dwgfile"
+          ],
+          "locals": [
+            "tmp",
+            "ok"
+          ],
+          "description": "下载符号 dwg（base64 通道）。先下到临时文件，成功才替换旧缓存。",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:--dwg-file",
+          "original_name": "library:--dwg-file",
+          "file": "library/dwg-file.lsp",
+          "params": [
+            "id"
+          ],
+          "locals": [],
+          "description": "本地缓存路径（按专业分目录，避免单个目录几万个文件）。",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:--fields",
+          "original_name": "library:--fields",
+          "file": "library/fields.lsp",
+          "params": [
+            "row"
+          ],
+          "locals": [
+            "lst",
+            "pos"
+          ],
+          "description": "把一行 TSV 切成字段列表。",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:--generated",
+          "original_name": "library:--generated",
+          "file": "library/generated.lsp",
+          "params": [
+            "f"
+          ],
+          "locals": [
+            "fp",
+            "line",
+            "gen"
+          ],
+          "description": "读本地索引头部 `# generated=<unix>`。",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:index-file",
+          "original_name": "library:index-file",
+          "file": "library/index-file.lsp",
+          "params": [],
+          "locals": [],
+          "description": "图库索引在本地缓存中的路径（不保证已存在）。",
+          "returns": "字符串 - 本地 library.tsv 的完整路径",
+          "examples": [
+            "(library:index-file) => \\\"C:/Users/me/@lisp/library/library.tsv\\\""
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "library:info",
+          "original_name": "library:info",
+          "file": "library/info.lsp",
+          "params": [
+            "id"
+          ],
+          "locals": [
+            "hit",
+            "line",
+            "n"
+          ],
+          "description": "按 id（相对路径去 .dwg）取符号元数据。\n\nid 取自 (library:search ...) 返回的 :id。找不到时退化为按关键字搜索，\n返回第一条命中，便于用户直接敲 \\\"单扇门\\\" 这种名字。\n返回：alist（同 library:search 的单项），找不到返回 nil\n示例：(cdr (assoc \"off\" (library:info \\\"建筑/建筑平面/平面门窗/平面门库/单扇门\\\")))",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:insert",
+          "original_name": "library:insert",
+          "file": "library/insert.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": [
+            "block:*",
+            "entity:*",
+            "point:*"
+          ]
+        },
+        {
+          "name": "library:--load-file",
+          "original_name": "library:--load-file",
+          "file": "library/load-file.lsp",
+          "params": [
+            "f"
+          ],
+          "locals": [
+            "fp",
+            "line",
+            "rows",
+            "gen"
+          ],
+          "description": "读本地索引到内存。行首 `#` 为注释，其中 generated= 是生成时间。",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:load",
+          "original_name": "library:load",
+          "file": "library/load.lsp",
+          "params": [],
+          "locals": [
+            "f",
+            "gen"
+          ],
+          "description": "确保图库索引已就绪（必要时下载/更新），返回符号数量。\n\n索引过期（默认 7 天）时自动更新；更新失败仍可使用旧索引。\n示例：(library:load) => 24699",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:--mm-per-unit",
+          "original_name": "library:--mm-per-unit",
+          "file": "library/mm-per-unit.lsp",
+          "params": [
+            "units"
+          ],
+          "locals": [],
+          "description": "AutoCAD INSUNITS → 每单位多少毫米。未知返回 nil。",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:--now",
+          "original_name": "library:--now",
+          "file": "library/now.lsp",
+          "params": [],
+          "locals": [],
+          "description": "当前 unix 时间戳（秒）。AutoCAD 的 DATE 是 1900-01-01 起的天数。",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:--parse",
+          "original_name": "library:--parse",
+          "file": "library/parse.lsp",
+          "params": [
+            "row"
+          ],
+          "locals": [
+            "f"
+          ],
+          "description": "TSV 行 → alist。字段顺序见 server/scripts/library/build_index.py 的 write_tsv。",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:readme",
+          "original_name": "library:readme",
+          "file": "library/readme.lsp",
+          "params": [],
+          "locals": [],
+          "description": "图库（atlisp.cn 在线符号库）检索与插入相关函数。使用 (require 'library:*)",
+          "returns": "",
+          "examples": [],
+          "dependencies": [
+            "library:*",
+            "library:*"
+          ]
+        },
+        {
+          "name": "library:--safe-name",
+          "original_name": "library:--safe-name",
+          "file": "library/safe-name.lsp",
+          "params": [
+            "id"
+          ],
+          "locals": [
+            "s",
+            "i",
+            "ch"
+          ],
+          "description": "把 id 变成合法的块名：/ 换成 -，其余 AutoCAD 块名非法字符换成 _。",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:search",
+          "original_name": "library:search",
+          "file": "library/search.lsp",
+          "params": [
+            "kw",
+            "limit",
+            "category"
+          ],
+          "locals": [
+            "qlow",
+            "cat",
+            "pref",
+            "rest",
+            "pair",
+            "item",
+            "all",
+            "res",
+            "i",
+            "cnt"
+          ],
+          "description": "跨目录搜索图库符号（名称 / 拼音 / 拼音首字母 / 路径）。\n\n参数：\nkw       关键字；空串或 nil 表示按目录浏览（配合 category）\nlimit    最多返回条数，默认 30\ncategory 限定专业或二级目录，如 \\\"电气\\\" 或 \\\"电气/元件库\\\"；nil 不限\n\n返回：alist 列表（字符串键），每项含 \"id\" \"name\" \"disc\" \"pyi\" \"off\" \"size\" \"units\" \"png\" \"dup\"（字符串键）\n示例：(library:search \\\"三扇推拉门\\\" 5 nil)\n(library:search \\\"dsm\\\" 5 \\\"室内\\\")      ;; 拼音首字母（单扇门）\n(library:search \\\"\\\" 20 \\\"符号图例\\\")    ;; 浏览某目录",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:--shift",
+          "original_name": "library:--shift",
+          "file": "library/shift.lsp",
+          "params": [
+            "ent",
+            "dx",
+            "dy"
+          ],
+          "locals": [],
+          "description": "平移图元（WCS）。",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:--unit-scale",
+          "original_name": "library:--unit-scale",
+          "file": "library/unit-scale.lsp",
+          "params": [
+            "sym-units"
+          ],
+          "locals": [
+            "a",
+            "b"
+          ],
+          "description": "符号单位与当前图纸单位不一致时需要的缩放系数；无法判定返回 1。",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "library:update",
+          "original_name": "library:update",
+          "file": "library/update.lsp",
+          "params": [],
+          "locals": [],
+          "description": "从 atlisp.cn 重新下载图库索引（library.tsv.base64）到本地缓存。\n\n返回值：本地索引路径；下载失败返回 nil。\n示例：(library:update)",
+          "returns": "",
           "examples": [],
           "dependencies": []
         }
@@ -8962,7 +9292,7 @@
           "description": "自定义带提示符的ssget ",
           "returns": "选择集",
           "examples": [
-            "(pickset:ssget \\\"选择对象：\\"
+            "(pickset:ssget \\\"选择对象：\\\"\n'(\\\"_WP\\\"\npt_list ((0 . \\\"LINE\\\")\n(62 . 5))))"
           ],
           "dependencies": []
         },
@@ -10183,7 +10513,7 @@
           "description": "字符串在夹杂数字时，如果数字前后的字符串相同，按数字大小比较。fun 可用函数为 >, >=, <, <=,2020-03-31",
           "returns": "T or nil",
           "examples": [
-            "(string:num-compare < \\\"a5\\"
+            "(string:num-compare < \\\"a5\\\"\n\\\"a13\\\")"
           ],
           "dependencies": []
         },
@@ -10207,7 +10537,7 @@
           "description": "格式化数字输出。使输出的字符串长度一致。参数: str-num:数字字符串，int-n,整数位数，int-fraction:小数位数，str-fill:填充字符，字符串第一个为前缀，最后一个为后缀",
           "returns": "字符串",
           "examples": [
-            "(string:number-format \\\"5.3\\"
+            "(string:number-format \\\"5.3\\\"\n3 3 \\\" 0\\\")\n= > \\\"  5.300\\\""
           ],
           "dependencies": []
         },
@@ -10257,7 +10587,7 @@
           "description": "字符串按分隔符列表转列表",
           "returns": "拆分后的列表",
           "examples": [
-            "(string:parse-by-lst \\\"a-b=c\\"
+            "(string:parse-by-lst \\\"a-b=c\\\"\n'(\\\"-\\\"\n\\\"=\\\"))"
           ],
           "dependencies": []
         },
@@ -10417,7 +10747,7 @@
           "description": "按数字排序字符串\\n在夹杂数字时，如果数字前后的字符串相同，按数字大小排序,支持中文数字",
           "returns": "排序后的字符串表",
           "examples": [
-            "(string:sort-by-number '(\\\"a5\\"
+            "(string:sort-by-number '(\\\"a5\\\"\n\\\"a1\\\"\n\\\"a8\\\"\n\\\"b2\\\"\n\\\"b1\\\"\n\\\"a110\\\"\n\\\"a13\\\"))"
           ],
           "dependencies": []
         },
@@ -10487,7 +10817,7 @@
           "description": "截取字符串，ansi 字符按 1 位 计算。start 最小值为 1, len 最小为1 ",
           "returns": "结果字符串",
           "examples": [
-            "(string:substr \\\"a中国人bcd开发lisp\\"
+            "(string:substr \\\"a中国人bcd开发lisp\\\"\n2 3)\n=> 中国人"
           ],
           "dependencies": []
         },
@@ -10806,7 +11136,7 @@
           "description": "创建表格，参数: \\npt:位置点，\\ntitle:标题 ， \\nheaders:表头表\\nmat-data: 单元数据矩阵,目前仅支持文字型表格",
           "returns": "表格图元",
           "examples": [
-            "(table:make (getpoint)\n\\\"我的表格\\"
+            "(table:make (getpoint)\n\\\"我的表格\\\"\n'(\\\"列1\\\"\n\\\"列2\\\"\n\\\"列3\\\")'((5 3 3)(2 3 3)))"
           ],
           "dependencies": []
         },
@@ -11406,7 +11736,7 @@
           "description": "确认对话框1.\\n 参数：lst-str 单个字符串，或字符串列表。\\n参数 str-Yes-No 字符串用 - 分隔成两部分，前面为accept,后面为 Cancel.如 是-否，愿意-不愿意。",
           "returns": "T or nil",
           "examples": [
-            "(ui:confirm1 '(\\\"你家门口有两双鞋。\\"
+            "(ui:confirm1 '(\\\"你家门口有两双鞋。\\\"\n\\\"一双是你的。\\\"\n\\\"另一双也是你的。\\\"\n\\\"你感觉孤独吗？\\\")\n\\\"是-否\\\")"
           ],
           "dependencies": []
         },
@@ -11561,7 +11891,7 @@
           "description": "显示输入一个或多个文本输入的面板，返回所有文本框的值。\\nlst 由一个或多个列表组成 \\n    每个元素由 (label 默认值 说明 是否密文/列表及列表默认序号(以0开始))\n组成 。\\nlabel 不可省略，默认值、说明和密文/序号 可省略。当为 <*> 时，为特殊处理符号，如 <hr> 水平线，<text> 单行文本。\\n默认值(第二项):\\n    当没有默认值及以后各项时，显示为文本编辑框\\n    当为数值型和字符串时，且第4项不为列表时显示文本编辑框\\n    当为数值型和字符串时，且第4项为列表时显示下拉菜单\\n    当为数值型和字符串时，且第4项为 T 时显示密码编辑框\\n    当为 T or nil 时，显示复选框，\\n    当为列表时，显示下拉菜单。第4项为数字时，为列表默认值索引号。\\n",
           "returns": "所有输入框的 label 和 值 组成的点对表，或 nil",
           "examples": [
-            "(ui:input \\\"请输入以下内容：\\"
+            "(ui:input \\\"请输入以下内容：\\\"\n'((\\\"Name1\\\")(\\\"Name2\\\"\n\\\"VitalGG\\\"\n\\\"带默认值的输入框\\\")\n(\\\"Pass1\\\"\n\\\"123456\\\"\n\\\"密码框\\\"\nT)\n(\\\"Bool:\\\"\nT \\\"真假值\\\")\n(\\\"Popup1:\\\"\n(\\\"one\\\"\n\\\"two\\\"\n\\\"three\\\")\n\\\"下拉列表\\\")(\\\"Popup2:\\\"\n3 \\\"下拉列表2\\\"\n(1 2 3 4 5))))"
           ],
           "dependencies": []
         },
@@ -11639,7 +11969,7 @@
           "description": "显示列表选择面板，选择多个所需项并返回。",
           "returns": "选中的内容",
           "examples": [
-            "(ui:select-multi \\\"请选择你喜欢的人\\"
+            "(ui:select-multi \\\"请选择你喜欢的人\\\"\n'(\\\"AB\\\"\n\\\"Lisa\\\"\n\\\"VitalGG\\\"))"
           ],
           "dependencies": []
         },
@@ -11663,7 +11993,7 @@
           "description": "显示列表选择面板，选择所需项并返回。",
           "returns": "选中的内容",
           "examples": [
-            "(ui:select \\\"请选择你需要操作的项\\"
+            "(ui:select \\\"请选择你需要操作的项\\\"\n'(\\\"我愿意\\\"\n\\\"不愿意\\\"\n\\\"你是一个好人\\\"))"
           ],
           "dependencies": []
         },
@@ -11678,7 +12008,7 @@
           "description": "求用于dcl表格的各列的自适应宽度。",
           "returns": "数值表",
           "examples": [
-            "(ui:table-widths '((\\\"姓名\\"
+            "(ui:table-widths '((\\\"姓名\\\"\n\\\"性别\\\"\n\\\"年龄\\\"\n\\\"身高\\\")(\\\"张三\\\"\\\"男\\\"18 180)(\\\"李四\\\"\n\\\"女\\\"\n18 170)(\\\"王五\\\"\n\\\"男\\\"\n18 180)))"
           ],
           "dependencies": []
         },
@@ -11709,7 +12039,7 @@
           "description": "表格编辑,纯DCL方式实现,使用前先设置 ui:*table-title* 标题，赋值给 ui:*table-numbers-per-page* (整数)，可以设置每页的行数(默认为20)。ui:*table-widths* 用于定义每列的宽度，默认每列宽度为10。最大支持列数为26列。",
           "returns": "修改后的数据",
           "examples": [
-            "(setq ui:*table-title* \\\"我的表格\\\")(setq ui:*table-widths* '(10 5 10 15))(ui:table '((\\\"姓名\\"
+            "(setq ui:*table-title* \\\"我的表格\\\")(setq ui:*table-widths* '(10 5 10 15))(ui:table '((\\\"姓名\\\"\n\\\"性别\\\"\n\\\"年龄\\\"\n\\\"身高\\\")(\\\"张三\\\"\n\\\"男\\\"\n18 180)(\\\"李四\\\"\n\\\"女\\\"\n18 170)(\\\"王五\\\"\n\\\"男\\\"\n18 180)))"
           ],
           "dependencies": []
         }
@@ -14752,7 +15082,7 @@
       "description": "附着外部参照。浩辰CAD,中望CAD以块方式插入。",
       "returns": "",
       "examples": [
-        "(block:attach \\\"D:/a.dwg\\"
+        "(block:attach \\\"D:/a.dwg\\\"\n(getpoint)\n0 1)"
       ],
       "dependencies": []
     },
@@ -16430,7 +16760,7 @@
       "description": "开始 dcl 容器类控件。与 dcl:end-cluster 成对使用。cluster-type: row,column,boxed_row,boxed_column,boxed_radio_row,boxed_radio_column",
       "returns": "",
       "examples": [
-        "(dcl:begin-cluster \\\"row\\"
+        "(dcl:begin-cluster \\\"row\\\"\n\\\"\\\")(progn (dcl:mtext \\\"mt\\\"\n8 100 )(dcl:paging t)\n(dcl:end-cluster))"
       ],
       "dependencies": []
     },
@@ -16447,7 +16777,7 @@
       "description": "dcl 按钮。",
       "returns": "",
       "examples": [
-        "(dcl:button \\\"btn1\\"
+        "(dcl:button \\\"btn1\\\"\n\\\"Button1\\\"\n\\\"\\\")"
       ],
       "dependencies": []
     },
@@ -16471,7 +16801,7 @@
       "description": "创建 DCL 可编辑表格.\\n参数: 1. key: 标识\\n      2. rows:显示行数，\\n      3. columns 显示列数(不大于26), \\n      4. show-line-number? : 是否显示行号， \\n      5. show-column-number?  : 是否显示列号A~Z，\\n      6. show-scrollbar? : 是否显示竖向滚动条. \\n      7. fixed-title? ,在第一行固定显示标题。\\n\\ntile-key: scrollbar header1 header2 headern, A1 B1 ... Z1 , A2 B2 ... Z2 , A99 B99 ... Z99 ......\\nModel部: tbl-widths: 列宽表;cell-data 列表数据;\\nControl部: (cb-scrollbar)",
       "returns": "DCL格式字符串",
       "examples": [
-        "(dcl:cell \\\"cell1\\"
+        "(dcl:cell \\\"cell1\\\"\n10 8 t t t t)"
       ],
       "dependencies": []
     },
@@ -16590,7 +16920,7 @@
       "description": "dcl 图像控件。",
       "returns": "",
       "examples": [
-        "(dcl:img \\\"img1 10 5)"
+        "(dcl:img \\\"img1\\\" 10 5)"
       ],
       "dependencies": []
     },
@@ -16707,7 +17037,7 @@
       "description": "dcl 进度条。",
       "returns": "",
       "examples": [
-        "(dcl:progress-bar \\\"pbar1\\"
+        "(dcl:progress-bar \\\"pbar1\\\"\n\\\"\\\"\nt)"
       ],
       "dependencies": []
     },
@@ -16742,7 +17072,7 @@
       "description": "给 mtext 控件赋值，自动换行。当 value 的长度大于 mtext 可以容纳的长度时，结尾加 ... 号。",
       "returns": "",
       "examples": [
-        "(dcl:set-mtext \\\"mt\\"
+        "(dcl:set-mtext \\\"mt\\\"\n\\\"给 mtext 控件赋值，自动换行。当 value 的长度大于 mtext 可以容纳的长度时，结尾加 ... 号。\\\")"
       ],
       "dependencies": []
     },
@@ -16762,7 +17092,7 @@
       "description": "设置 dcl 进度条的值。",
       "returns": "",
       "examples": [
-        "(dcl:set-progressbar \\\"pbar1\\"
+        "(dcl:set-progressbar \\\"pbar1\\\"\n0.5)"
       ],
       "dependencies": []
     },
@@ -16918,7 +17248,7 @@
       "description": "生成一个TEXT实体,entity:make-text参数简化版",
       "returns": "return:文字图元名",
       "examples": [
-        "example:(entity:addtext \\\"文字\\"
+        "example:(entity:addtext \\\"文字\\\"\n(getpoint)\n3 0 11)"
       ],
       "dependencies": []
     },
@@ -16989,7 +17319,7 @@
       "description": "更改指定字体样式的字体\\n参数:\\nTextStyleName:字体样式名称\\nFontName:字体名字\\nBigFontName:大字体名字",
       "returns": "无",
       "examples": [
-        "(entity:ChangeTextStyle \\\"STANDARD\\"
+        "(entity:ChangeTextStyle \\\"STANDARD\\\"\n\\\"SIMfang.TTF\\\"\n\\\"\\\")\\n(entity:Change-TextStyle \\\"STANDARD\\\"\n\\\"simplex.shx\\\"\n\\\"dayuxp.shx\\\")"
       ],
       "dependencies": []
     },
@@ -17120,7 +17450,7 @@
       "description": "验证字体样式是否存在，若不存在，则新建字体样式\\n参数：\\nst_name : 文字样式名\\nh : 字高",
       "returns": "",
       "examples": [
-        "(fontstyle_set \\\"仿宋_GB2312\\"
+        "(fontstyle_set \\\"仿宋_GB2312\\\"\n0)"
       ],
       "dependencies": []
     },
@@ -17455,7 +17785,7 @@
       "description": "创建图层\\n参数:\\nstrName:图层名\\nintColor:图层颜色\\nstrLtype:图层线型\\nbooleCur:是否置为当前图层",
       "returns": "成功返回图层名，失败返回nil",
       "examples": [
-        "(entity:make-layer \\\"Layer1\\"
+        "(entity:make-layer \\\"Layer1\\\"\n3 \\\"DASHED\\\"\nT)"
       ],
       "dependencies": []
     },
@@ -17716,7 +18046,7 @@
       "description": "生成一个TEXT单行文本.\\n参数说明：\\nfontsize: 字高\\nang: 角度\\nkgb: 宽高比\\nqx: 倾斜角\\ndqys: 对齐方式，L 左 M 中 R 右，T 上 M 中 B 下。\\n",
       "returns": "return:文字图元名",
       "examples": [
-        "example:(entity:make-text \\\"文字\\"
+        "example:(entity:make-text \\\"文字\\\"\n(getpoint)\n3 0 0.8 0 \\\"LB\\\")"
       ],
       "dependencies": []
     },
@@ -18647,7 +18977,7 @@
       "description": "说明:重命名工作表\\n参数:XLApp:已打开的excel文件对象\\n参数:Old:工作表原名\\n参数:New:工作表新名",
       "returns": "成功返回t",
       "examples": [
-        "(excel:rename-Sheet  exobj \\\"123\\"
+        "(excel:rename-Sheet  exobj \\\"123\\\"\n\\\"345\\\")"
       ],
       "dependencies": []
     },
@@ -18811,7 +19141,7 @@
       "description": "根据行列偏移量计算单元格索引\\n参数:BaseCellId:基础单元格索引，可以为A1引用格式或者行列数字列表\\n参数:rowOffset:行偏移量\\n参数:columnOffset:列偏移量",
       "returns": "A1格式的单元格索引",
       "examples": [
-        "(excel:Utils-index-offset \\\"A1\\"
+        "(excel:Utils-index-offset \\\"A1\\\"\n2 3)"
       ],
       "dependencies": []
     },
@@ -19397,7 +19727,8 @@
         "p2",
         "w",
         "h",
-        "info"
+        "info",
+        "scls"
       ],
       "description": "判断一个**块参照**（INSERT）是否为图框：取其世界包围盒，再按标准图幅判定。\n与 frame:box 使用同一套表、同一套容差、同一个\\\"歧义取大图幅\\\"规则。\n返回 alist 在 frame:box 的基础上追加 box/width/height，便于调用方直接标记或统计。\n可选位传 nil 表示用默认值（AutoLISP 无可选参数）。",
       "returns": "list - alist：name/elongation/scale/ratio/box/width/height；不是图框返回 nil",
@@ -19561,6 +19892,17 @@
       "locals": [],
       "description": "测试两个盒子是否交叉",
       "returns": "T 交叉，nil 不交叉",
+      "examples": [],
+      "dependencies": []
+    },
+    "geometry:collinear-most": {
+      "name": "geometry:collinear-most",
+      "original_name": "geometry:collinear-most",
+      "file": "geometry/collinear-most.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
       "examples": [],
       "dependencies": []
     },
@@ -20209,7 +20551,7 @@
         "e2"
       ],
       "description": "返回所有图层的信息",
-      "returns": "((\\\"层名\\",
+      "returns": "((\\\"层名\\\"\n状态 颜色 \\\"线型\\\")……)\\n状态：1冻结图层 2新视口冻结图层 4锁定…(其他看帮助)\\n颜色：负值为隐藏图层\\n",
       "examples": [],
       "dependencies": []
     },
@@ -20490,7 +20832,7 @@
       "description": "重命名布局名称",
       "returns": "",
       "examples": [
-        "(layout:rename \\\"布局1\\"
+        "(layout:rename \\\"布局1\\\"\n\\\"我的布局\\\")"
       ],
       "dependencies": []
     },
@@ -20534,6 +20876,318 @@
       ],
       "description": "按照当前屏幕显示的顺序返回所有布局对象",
       "returns": "布局对象列表",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:--disc-of": {
+      "name": "library:--disc-of",
+      "original_name": "library:--disc-of",
+      "file": "library/disc-of.lsp",
+      "params": [
+        "id"
+      ],
+      "locals": [
+        "pos"
+      ],
+      "description": "取 id 的第一段（专业）。",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:--download": {
+      "name": "library:--download",
+      "original_name": "library:--download",
+      "file": "library/download.lsp",
+      "params": [
+        "id",
+        "dwgfile"
+      ],
+      "locals": [
+        "tmp",
+        "ok"
+      ],
+      "description": "下载符号 dwg（base64 通道）。先下到临时文件，成功才替换旧缓存。",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:--dwg-file": {
+      "name": "library:--dwg-file",
+      "original_name": "library:--dwg-file",
+      "file": "library/dwg-file.lsp",
+      "params": [
+        "id"
+      ],
+      "locals": [],
+      "description": "本地缓存路径（按专业分目录，避免单个目录几万个文件）。",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:--fields": {
+      "name": "library:--fields",
+      "original_name": "library:--fields",
+      "file": "library/fields.lsp",
+      "params": [
+        "row"
+      ],
+      "locals": [
+        "lst",
+        "pos"
+      ],
+      "description": "把一行 TSV 切成字段列表。",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:--generated": {
+      "name": "library:--generated",
+      "original_name": "library:--generated",
+      "file": "library/generated.lsp",
+      "params": [
+        "f"
+      ],
+      "locals": [
+        "fp",
+        "line",
+        "gen"
+      ],
+      "description": "读本地索引头部 `# generated=<unix>`。",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:--load-file": {
+      "name": "library:--load-file",
+      "original_name": "library:--load-file",
+      "file": "library/load-file.lsp",
+      "params": [
+        "f"
+      ],
+      "locals": [
+        "fp",
+        "line",
+        "rows",
+        "gen"
+      ],
+      "description": "读本地索引到内存。行首 `#` 为注释，其中 generated= 是生成时间。",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:--mm-per-unit": {
+      "name": "library:--mm-per-unit",
+      "original_name": "library:--mm-per-unit",
+      "file": "library/mm-per-unit.lsp",
+      "params": [
+        "units"
+      ],
+      "locals": [],
+      "description": "AutoCAD INSUNITS → 每单位多少毫米。未知返回 nil。",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:--now": {
+      "name": "library:--now",
+      "original_name": "library:--now",
+      "file": "library/now.lsp",
+      "params": [],
+      "locals": [],
+      "description": "当前 unix 时间戳（秒）。AutoCAD 的 DATE 是 1900-01-01 起的天数。",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:--parse": {
+      "name": "library:--parse",
+      "original_name": "library:--parse",
+      "file": "library/parse.lsp",
+      "params": [
+        "row"
+      ],
+      "locals": [
+        "f"
+      ],
+      "description": "TSV 行 → alist。字段顺序见 server/scripts/library/build_index.py 的 write_tsv。",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:--safe-name": {
+      "name": "library:--safe-name",
+      "original_name": "library:--safe-name",
+      "file": "library/safe-name.lsp",
+      "params": [
+        "id"
+      ],
+      "locals": [
+        "s",
+        "i",
+        "ch"
+      ],
+      "description": "把 id 变成合法的块名：/ 换成 -，其余 AutoCAD 块名非法字符换成 _。",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:--shift": {
+      "name": "library:--shift",
+      "original_name": "library:--shift",
+      "file": "library/shift.lsp",
+      "params": [
+        "ent",
+        "dx",
+        "dy"
+      ],
+      "locals": [],
+      "description": "平移图元（WCS）。",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:--unit-scale": {
+      "name": "library:--unit-scale",
+      "original_name": "library:--unit-scale",
+      "file": "library/unit-scale.lsp",
+      "params": [
+        "sym-units"
+      ],
+      "locals": [
+        "a",
+        "b"
+      ],
+      "description": "符号单位与当前图纸单位不一致时需要的缩放系数；无法判定返回 1。",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:by-block-name": {
+      "name": "library:by-block-name",
+      "original_name": "library:by-block-name",
+      "file": "library/by-block-name.lsp",
+      "params": [
+        "name"
+      ],
+      "locals": [
+        "hit",
+        "pair",
+        "line",
+        "pos",
+        "id"
+      ],
+      "description": "按块名反查图库 id（library:insert 生成的块名 = 清洗后的 id）。\n\n参数：name 块名（如 \\\"建筑-建筑平面-平面门窗-平面门库-单扇门\\\"）\n返回：alist（同 library:search 的单项），非图库块返回 nil\n示例：(library:by-block-name (entity:getdxf (entlast) 2))",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:index-file": {
+      "name": "library:index-file",
+      "original_name": "library:index-file",
+      "file": "library/index-file.lsp",
+      "params": [],
+      "locals": [],
+      "description": "图库索引在本地缓存中的路径（不保证已存在）。",
+      "returns": "字符串 - 本地 library.tsv 的完整路径",
+      "examples": [
+        "(library:index-file) => \\\"C:/Users/me/@lisp/library/library.tsv\\\""
+      ],
+      "dependencies": []
+    },
+    "library:info": {
+      "name": "library:info",
+      "original_name": "library:info",
+      "file": "library/info.lsp",
+      "params": [
+        "id"
+      ],
+      "locals": [
+        "hit",
+        "line",
+        "n"
+      ],
+      "description": "按 id（相对路径去 .dwg）取符号元数据。\n\nid 取自 (library:search ...) 返回的 :id。找不到时退化为按关键字搜索，\n返回第一条命中，便于用户直接敲 \\\"单扇门\\\" 这种名字。\n返回：alist（同 library:search 的单项），找不到返回 nil\n示例：(cdr (assoc \"off\" (library:info \\\"建筑/建筑平面/平面门窗/平面门库/单扇门\\\")))",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:insert": {
+      "name": "library:insert",
+      "original_name": "library:insert",
+      "file": "library/insert.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": [
+        "block:*",
+        "entity:*",
+        "point:*"
+      ]
+    },
+    "library:load": {
+      "name": "library:load",
+      "original_name": "library:load",
+      "file": "library/load.lsp",
+      "params": [],
+      "locals": [
+        "f",
+        "gen"
+      ],
+      "description": "确保图库索引已就绪（必要时下载/更新），返回符号数量。\n\n索引过期（默认 7 天）时自动更新；更新失败仍可使用旧索引。\n示例：(library:load) => 24699",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:readme": {
+      "name": "library:readme",
+      "original_name": "library:readme",
+      "file": "library/readme.lsp",
+      "params": [],
+      "locals": [],
+      "description": "图库（atlisp.cn 在线符号库）检索与插入相关函数。使用 (require 'library:*)",
+      "returns": "",
+      "examples": [],
+      "dependencies": [
+        "library:*",
+        "library:*"
+      ]
+    },
+    "library:search": {
+      "name": "library:search",
+      "original_name": "library:search",
+      "file": "library/search.lsp",
+      "params": [
+        "kw",
+        "limit",
+        "category"
+      ],
+      "locals": [
+        "qlow",
+        "cat",
+        "pref",
+        "rest",
+        "pair",
+        "item",
+        "all",
+        "res",
+        "i",
+        "cnt"
+      ],
+      "description": "跨目录搜索图库符号（名称 / 拼音 / 拼音首字母 / 路径）。\n\n参数：\nkw       关键字；空串或 nil 表示按目录浏览（配合 category）\nlimit    最多返回条数，默认 30\ncategory 限定专业或二级目录，如 \\\"电气\\\" 或 \\\"电气/元件库\\\"；nil 不限\n\n返回：alist 列表（字符串键），每项含 \"id\" \"name\" \"disc\" \"pyi\" \"off\" \"size\" \"units\" \"png\" \"dup\"（字符串键）\n示例：(library:search \\\"三扇推拉门\\\" 5 nil)\n(library:search \\\"dsm\\\" 5 \\\"室内\\\")      ;; 拼音首字母（单扇门）\n(library:search \\\"\\\" 20 \\\"符号图例\\\")    ;; 浏览某目录",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "library:update": {
+      "name": "library:update",
+      "original_name": "library:update",
+      "file": "library/update.lsp",
+      "params": [],
+      "locals": [],
+      "description": "从 atlisp.cn 重新下载图库索引（library.tsv.base64）到本地缓存。\n\n返回值：本地索引路径；下载失败返回 nil。\n示例：(library:update)",
+      "returns": "",
       "examples": [],
       "dependencies": []
     },
@@ -23293,7 +23947,7 @@
       "description": "自定义带提示符的ssget ",
       "returns": "选择集",
       "examples": [
-        "(pickset:ssget \\\"选择对象：\\"
+        "(pickset:ssget \\\"选择对象：\\\"\n'(\\\"_WP\\\"\npt_list ((0 . \\\"LINE\\\")\n(62 . 5))))"
       ],
       "dependencies": []
     },
@@ -24486,7 +25140,7 @@
       "description": "字符串在夹杂数字时，如果数字前后的字符串相同，按数字大小比较。fun 可用函数为 >, >=, <, <=,2020-03-31",
       "returns": "T or nil",
       "examples": [
-        "(string:num-compare < \\\"a5\\"
+        "(string:num-compare < \\\"a5\\\"\n\\\"a13\\\")"
       ],
       "dependencies": []
     },
@@ -24510,7 +25164,7 @@
       "description": "格式化数字输出。使输出的字符串长度一致。参数: str-num:数字字符串，int-n,整数位数，int-fraction:小数位数，str-fill:填充字符，字符串第一个为前缀，最后一个为后缀",
       "returns": "字符串",
       "examples": [
-        "(string:number-format \\\"5.3\\"
+        "(string:number-format \\\"5.3\\\"\n3 3 \\\" 0\\\")\n= > \\\"  5.300\\\""
       ],
       "dependencies": []
     },
@@ -24560,7 +25214,7 @@
       "description": "字符串按分隔符列表转列表",
       "returns": "拆分后的列表",
       "examples": [
-        "(string:parse-by-lst \\\"a-b=c\\"
+        "(string:parse-by-lst \\\"a-b=c\\\"\n'(\\\"-\\\"\n\\\"=\\\"))"
       ],
       "dependencies": []
     },
@@ -24720,7 +25374,7 @@
       "description": "按数字排序字符串\\n在夹杂数字时，如果数字前后的字符串相同，按数字大小排序,支持中文数字",
       "returns": "排序后的字符串表",
       "examples": [
-        "(string:sort-by-number '(\\\"a5\\"
+        "(string:sort-by-number '(\\\"a5\\\"\n\\\"a1\\\"\n\\\"a8\\\"\n\\\"b2\\\"\n\\\"b1\\\"\n\\\"a110\\\"\n\\\"a13\\\"))"
       ],
       "dependencies": []
     },
@@ -24790,7 +25444,7 @@
       "description": "截取字符串，ansi 字符按 1 位 计算。start 最小值为 1, len 最小为1 ",
       "returns": "结果字符串",
       "examples": [
-        "(string:substr \\\"a中国人bcd开发lisp\\"
+        "(string:substr \\\"a中国人bcd开发lisp\\\"\n2 3)\n=> 中国人"
       ],
       "dependencies": []
     },
@@ -25079,7 +25733,7 @@
       "description": "创建表格，参数: \\npt:位置点，\\ntitle:标题 ， \\nheaders:表头表\\nmat-data: 单元数据矩阵,目前仅支持文字型表格",
       "returns": "表格图元",
       "examples": [
-        "(table:make (getpoint)\n\\\"我的表格\\"
+        "(table:make (getpoint)\n\\\"我的表格\\\"\n'(\\\"列1\\\"\n\\\"列2\\\"\n\\\"列3\\\")'((5 3 3)(2 3 3)))"
       ],
       "dependencies": []
     },
@@ -25649,7 +26303,7 @@
       "description": "确认对话框1.\\n 参数：lst-str 单个字符串，或字符串列表。\\n参数 str-Yes-No 字符串用 - 分隔成两部分，前面为accept,后面为 Cancel.如 是-否，愿意-不愿意。",
       "returns": "T or nil",
       "examples": [
-        "(ui:confirm1 '(\\\"你家门口有两双鞋。\\"
+        "(ui:confirm1 '(\\\"你家门口有两双鞋。\\\"\n\\\"一双是你的。\\\"\n\\\"另一双也是你的。\\\"\n\\\"你感觉孤独吗？\\\")\n\\\"是-否\\\")"
       ],
       "dependencies": []
     },
@@ -25804,7 +26458,7 @@
       "description": "显示输入一个或多个文本输入的面板，返回所有文本框的值。\\nlst 由一个或多个列表组成 \\n    每个元素由 (label 默认值 说明 是否密文/列表及列表默认序号(以0开始))\n组成 。\\nlabel 不可省略，默认值、说明和密文/序号 可省略。当为 <*> 时，为特殊处理符号，如 <hr> 水平线，<text> 单行文本。\\n默认值(第二项):\\n    当没有默认值及以后各项时，显示为文本编辑框\\n    当为数值型和字符串时，且第4项不为列表时显示文本编辑框\\n    当为数值型和字符串时，且第4项为列表时显示下拉菜单\\n    当为数值型和字符串时，且第4项为 T 时显示密码编辑框\\n    当为 T or nil 时，显示复选框，\\n    当为列表时，显示下拉菜单。第4项为数字时，为列表默认值索引号。\\n",
       "returns": "所有输入框的 label 和 值 组成的点对表，或 nil",
       "examples": [
-        "(ui:input \\\"请输入以下内容：\\"
+        "(ui:input \\\"请输入以下内容：\\\"\n'((\\\"Name1\\\")(\\\"Name2\\\"\n\\\"VitalGG\\\"\n\\\"带默认值的输入框\\\")\n(\\\"Pass1\\\"\n\\\"123456\\\"\n\\\"密码框\\\"\nT)\n(\\\"Bool:\\\"\nT \\\"真假值\\\")\n(\\\"Popup1:\\\"\n(\\\"one\\\"\n\\\"two\\\"\n\\\"three\\\")\n\\\"下拉列表\\\")(\\\"Popup2:\\\"\n3 \\\"下拉列表2\\\"\n(1 2 3 4 5))))"
       ],
       "dependencies": []
     },
@@ -25882,7 +26536,7 @@
       "description": "显示列表选择面板，选择所需项并返回。",
       "returns": "选中的内容",
       "examples": [
-        "(ui:select \\\"请选择你需要操作的项\\"
+        "(ui:select \\\"请选择你需要操作的项\\\"\n'(\\\"我愿意\\\"\n\\\"不愿意\\\"\n\\\"你是一个好人\\\"))"
       ],
       "dependencies": []
     },
@@ -25906,7 +26560,7 @@
       "description": "显示列表选择面板，选择多个所需项并返回。",
       "returns": "选中的内容",
       "examples": [
-        "(ui:select-multi \\\"请选择你喜欢的人\\"
+        "(ui:select-multi \\\"请选择你喜欢的人\\\"\n'(\\\"AB\\\"\n\\\"Lisa\\\"\n\\\"VitalGG\\\"))"
       ],
       "dependencies": []
     },
@@ -25937,7 +26591,7 @@
       "description": "表格编辑,纯DCL方式实现,使用前先设置 ui:*table-title* 标题，赋值给 ui:*table-numbers-per-page* (整数)，可以设置每页的行数(默认为20)。ui:*table-widths* 用于定义每列的宽度，默认每列宽度为10。最大支持列数为26列。",
       "returns": "修改后的数据",
       "examples": [
-        "(setq ui:*table-title* \\\"我的表格\\\")(setq ui:*table-widths* '(10 5 10 15))(ui:table '((\\\"姓名\\"
+        "(setq ui:*table-title* \\\"我的表格\\\")(setq ui:*table-widths* '(10 5 10 15))(ui:table '((\\\"姓名\\\"\n\\\"性别\\\"\n\\\"年龄\\\"\n\\\"身高\\\")(\\\"张三\\\"\n\\\"男\\\"\n18 180)(\\\"李四\\\"\n\\\"女\\\"\n18 170)(\\\"王五\\\"\n\\\"男\\\"\n18 180)))"
       ],
       "dependencies": []
     },
@@ -25952,7 +26606,7 @@
       "description": "求用于dcl表格的各列的自适应宽度。",
       "returns": "数值表",
       "examples": [
-        "(ui:table-widths '((\\\"姓名\\"
+        "(ui:table-widths '((\\\"姓名\\\"\n\\\"性别\\\"\n\\\"年龄\\\"\n\\\"身高\\\")(\\\"张三\\\"\\\"男\\\"18 180)(\\\"李四\\\"\n\\\"女\\\"\n18 170)(\\\"王五\\\"\n\\\"男\\\"\n18 180)))"
       ],
       "dependencies": []
     },

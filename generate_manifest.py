@@ -120,6 +120,24 @@ def parse_func_file(filepath):
     return result
 
 
+def _ends_with_unescaped_quote(line):
+    """True if `line` ends a string literal (last `"` is not escaped by an odd
+    number of backslashes).
+
+    Docstring lines like `"example:(f \\"x\\"` end with `\\"` — the final quote
+    is *escaped*, so the string continues on the next line. A plain
+    endswith('"') check truncates such multi-line examples at the first line
+    (350 个示例中 29 个因此被截断，2026-10-26 修复)."""
+    if not line.endswith('"'):
+        return False
+    backslashes = 0
+    i = len(line) - 2
+    while i >= 0 and line[i] == "\\":
+        backslashes += 1
+        i -= 1
+    return backslashes % 2 == 0
+
+
 def _collect_docstrings(lines, start):
     """Collect consecutive string literal lines starting from index `start`."""
     docs = []
@@ -132,7 +150,7 @@ def _collect_docstrings(lines, start):
         # Starts with a double-quote anywhere on line
         if ls.startswith('"'):
             # Single-line string
-            if ls.endswith('"'):
+            if _ends_with_unescaped_quote(ls):
                 docs.append(ls[1:-1])
                 j += 1
             else:
@@ -141,7 +159,7 @@ def _collect_docstrings(lines, start):
                 j += 1
                 while j < len(lines):
                     inner = lines[j].strip()
-                    if inner.endswith('"'):
+                    if _ends_with_unescaped_quote(inner):
                         full += "\n" + inner[:-1]
                         j += 1
                         break
