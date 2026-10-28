@@ -21,4 +21,16 @@
   '((lambda () (string:from-list '(65 66 67 68) "")))
   "ABCD")
 
+(test:add-case 'string-from-list 'test-from-list-strings
+  '((lambda () (string:from-list '("a" "b" "c") ",")))
+  "a,b,c")
+
+(test:add-case 'string-from-list 'test-from-list-strings-single
+  '((lambda () (string:from-list '("only") ",")))
+  "only")
+
+(test:add-case 'string-from-list 'test-from-list-empty
+  '((lambda () (string:from-list nil ",")))
+  "")
+
 (test:run-all)
