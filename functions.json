@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated": "2026-10-26",
+    "generated": "2026-10-28",
     "total_categories": 65,
     "total_functions": 902,
     "total_with_documentation": 715,
@@ -5304,8 +5304,8 @@
             "det",
             "x"
           ],
-          "description": "测试三点的转角方向为逆时针。",
-          "returns": "顺时针方向的夹角为正值，反之为负, 0为直线。",
+          "description": "求三点转角（以 pt1 为顶点、由 pt2 方向转向 pt3 方向）。",
+          "returns": "number: 逆时针方向为正值，顺时针为负，0 为直线。",
           "examples": [],
           "dependencies": []
         },
@@ -5323,8 +5323,8 @@
             "det",
             "x"
           ],
-          "description": "判断三点的转角方向。",
-          "returns": "顺时针方向的夹角为正值，反之为负, 0为直线。",
+          "description": "求三点转角（以 pt1 为顶点、由 pt2 方向转向 pt3 方向）。",
+          "returns": "number: 逆时针方向为正值，顺时针为负，0 为直线。",
           "examples": [],
           "dependencies": []
         },
@@ -8148,8 +8148,8 @@
             "x"
           ],
           "locals": [],
-          "description": "实数的符号(正负号)",
-          "returns": "t 为正，nil 为负",
+          "description": "实数取符号（反转约定）：正数→-1.0，负数→+1.0，零→0。库内几何函数（turn-left-p/turn-right-p、graham 凸包等）按此约定编写（夹角为正即逆时针），不要当常规符号函数用。",
+          "returns": "number: -1.0 / 1.0 / 0",
           "examples": [],
           "dependencies": []
         },
@@ -10372,9 +10372,11 @@
             "separator"
           ],
           "locals": [],
-          "description": "合并连接字符串表，lst 为 ASCII 码列表",
+          "description": "合并连接字符串表，lst 元素为字符串或 ASCII 码均可，空表返回空串",
           "returns": "String",
-          "examples": [],
+          "examples": [
+            "(string:from-list '(65 66 67) \\\",\\\") => \\\"A,B,C\\\"\\n(string:from-list '(\\\"a\\\" \\\"b\\\") \\\",\\\") => \\\"a,b\\\""
+          ],
           "dependencies": []
         },
         {
@@ -20069,8 +20071,8 @@
         "det",
         "x"
       ],
-      "description": "测试三点的转角方向为逆时针。",
-      "returns": "顺时针方向的夹角为正值，反之为负, 0为直线。",
+      "description": "求三点转角（以 pt1 为顶点、由 pt2 方向转向 pt3 方向）。",
+      "returns": "number: 逆时针方向为正值，顺时针为负，0 为直线。",
       "examples": [],
       "dependencies": []
     },
@@ -20088,8 +20090,8 @@
         "det",
         "x"
       ],
-      "description": "判断三点的转角方向。",
-      "returns": "顺时针方向的夹角为正值，反之为负, 0为直线。",
+      "description": "求三点转角（以 pt1 为顶点、由 pt2 方向转向 pt3 方向）。",
+      "returns": "number: 逆时针方向为正值，顺时针为负，0 为直线。",
       "examples": [],
       "dependencies": []
     },
@@ -22847,8 +22849,8 @@
         "x"
       ],
       "locals": [],
-      "description": "实数的符号(正负号)",
-      "returns": "t 为正，nil 为负",
+      "description": "实数取符号（反转约定）：正数→-1.0，负数→+1.0，零→0。库内几何函数（turn-left-p/turn-right-p、graham 凸包等）按此约定编写（夹角为正即逆时针），不要当常规符号函数用。",
+      "returns": "number: -1.0 / 1.0 / 0",
       "examples": [],
       "dependencies": []
     },
@@ -24999,9 +25001,11 @@
         "separator"
       ],
       "locals": [],
-      "description": "合并连接字符串表，lst 为 ASCII 码列表",
+      "description": "合并连接字符串表，lst 元素为字符串或 ASCII 码均可，空表返回空串",
       "returns": "String",
-      "examples": [],
+      "examples": [
+        "(string:from-list '(65 66 67) \\\",\\\") => \\\"A,B,C\\\"\\n(string:from-list '(\\\"a\\\" \\\"b\\\") \\\",\\\") => \\\"a,b\\\""
+      ],
       "dependencies": []
     },
     "string:from-lst": {

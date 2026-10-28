@@ -1,6 +1,6 @@
 (defun geometry:turn-right-p (pt1 pt2 pt3 / det2 det x)
-  "判断三点的转角方向。"
-  "顺时针方向的夹角为正值，反之为负, 0为直线。"
+  "求三点转角（以 pt1 为顶点、由 pt2 方向转向 pt3 方向）。"
+  "number: 逆时针方向为正值，顺时针为负，0 为直线。"
   (defun det2 (p1 p2)
   "矢量叉积"
   (- (* (car p1)
