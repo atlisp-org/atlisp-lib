@@ -29,8 +29,13 @@
 			     '(lambda (p)
 				(block:bcs2wcs p base
 					       (cdr (assoc 10 (entget ref)))
-					       (or (cdr (assoc 50 (entget ref))) 0.0)
-					       (or (cdr (assoc 41 (entget ref))) 1.0)))
+					       ;; AutoLISP 的 or 只返回 T/nil，不能当默认值用
+					       (if (cdr (assoc 50 (entget ref)))
+						 (cdr (assoc 50 (entget ref)))
+						 0.0)
+					       (if (cdr (assoc 41 (entget ref)))
+						 (cdr (assoc 41 (entget ref)))
+						 1.0)))
 			     (apply 'point:rec-2pt->4pt bbox)))
 		  (list (list (apply 'min (mapcar 'car pts))
 			      (apply 'min (mapcar 'cadr pts))
