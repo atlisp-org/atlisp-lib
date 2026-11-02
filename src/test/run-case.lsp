@@ -7,8 +7,8 @@
   "示例: (test:run-case 'bad-test '((lambda () (/ 1 0))) nil)"
   (if (or (null test-name) (null test-fn))
       (progn
-        (princ (string:format "[ERROR] Invalid test parameters: name=%s fn=%s expected=%s\n"
-                              (vl-symbol-name test-name) test-fn expected))
+        (princ (string:format "[ERROR] Invalid test parameters: name={0} fn={1} expected={2}\n"
+                              (list (vl-symbol-name test-name) test-fn expected)))
         (setq *test-fail-count* (1+ *test-fail-count*))
         nil)
     (progn
@@ -24,6 +24,9 @@
         (progn (setq *test-fail-count* (1+ *test-fail-count*)) nil))
       (setq *test-results* (cons (list test-name pass result expected) *test-results*))
       (if pass
-          (princ (string:format "[PASS] %s\n" (if test-name (vl-symbol-name test-name) "unknown")))
-        (princ (string:format "[FAIL] %s - Expected: %s, Got: %s\n" (if test-name (vl-symbol-name test-name) "unknown") expected result)))
+          (princ (string:format "[PASS] {0}\n"
+                                (list (if test-name (vl-symbol-name test-name) "unknown"))))
+        (princ (string:format "[FAIL] {0} - Expected: {1}, Got: {2}\n"
+                              (list (if test-name (vl-symbol-name test-name) "unknown")
+                                    expected result))))
       pass)))
