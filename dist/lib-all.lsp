@@ -12032,10 +12032,10 @@ or (std:rgb 0.999 0 0);红色"
   (princ "========================================\n")
   (foreach s *test-suite*
     (test:run-suite (car s)))
-  (princ (string:format "\n--- Summary ---\nPassed: %d\nFailed: %d\nTotal: %d\n"
-                        *test-pass-count*
-                        *test-fail-count*
-                        (+ *test-pass-count* *test-fail-count*)))
+  (princ (string:format "\n--- Summary ---\nPassed: {0}\nFailed: {1}\nTotal: {2}\n"
+                        (list *test-pass-count*
+                              *test-fail-count*
+                              (+ *test-pass-count* *test-fail-count*))))
   (if (= *test-fail-count* 0)
       (princ "\nAll tests passed! ✓\n")
     (princ (strcat "\n" (itoa *test-fail-count*) " test(s) failed! ✗\n")))
@@ -12051,8 +12051,8 @@ or (std:rgb 0.999 0 0);红色"
   "示例: (test:run-case 'bad-test '((lambda () (/ 1 0))) nil)"
   (if (or (null test-name) (null test-fn))
       (progn
-        (princ (string:format "[ERROR] Invalid test parameters: name=%s fn=%s expected=%s\n"
-                              (vl-symbol-name test-name) test-fn expected))
+        (princ (string:format "[ERROR] Invalid test parameters: name={0} fn={1} expected={2}\n"
+                              (list (vl-symbol-name test-name) test-fn expected)))
         (setq *test-fail-count* (1+ *test-fail-count*))
         nil)
     (progn
@@ -12068,8 +12068,11 @@ or (std:rgb 0.999 0 0);红色"
         (progn (setq *test-fail-count* (1+ *test-fail-count*)) nil))
       (setq *test-results* (cons (list test-name pass result expected) *test-results*))
       (if pass
-          (princ (string:format "[PASS] %s\n" (if test-name (vl-symbol-name test-name) "unknown")))
-        (princ (string:format "[FAIL] %s - Expected: %s, Got: %s\n" (if test-name (vl-symbol-name test-name) "unknown") expected result)))
+          (princ (string:format "[PASS] {0}\n"
+                                (list (if test-name (vl-symbol-name test-name) "unknown"))))
+        (princ (string:format "[FAIL] {0} - Expected: {1}, Got: {2}\n"
+                              (list (if test-name (vl-symbol-name test-name) "unknown")
+                                    expected result))))
       pass)))
 
 (defun test:run-suite (suite-name / cases)
@@ -12082,7 +12085,8 @@ or (std:rgb 0.999 0 0);红色"
     (if (eq (car s) suite-name)
       (progn
         (setq cases (cdr s))
-        (princ (string:format "\n=== Running Suite: %s ===\n" (vl-symbol-name suite-name)))
+        (princ (string:format "\n=== Running Suite: {0} ===\n"
+                              (list (vl-symbol-name suite-name))))
         (mapcar '(lambda (c)
                    (test:run-case (car c) (cadr c) (caddr c)))
                 cases))))
@@ -12103,7 +12107,8 @@ or (std:rgb 0.999 0 0);红色"
   "返回: nil"
   "说明: 打印格式为 Pass: N, Fail: N 的摘要信息"
   "示例: (test:summary)"
-  (princ (string:format "Pass: %d, Fail: %d\n" *test-pass-count* *test-fail-count*)))
+  (princ (string:format "Pass: {0}, Fail: {1}\n"
+                        (list *test-pass-count* *test-fail-count*))))
 
 (defun test:test-framework ()
   "测试框架占位函数"
@@ -13664,10 +13669,10 @@ or (std:rgb 0.999 0 0);红色"
       (itoa r%))
           (cond ((p:intp tmp-unit)
               (string:number-format (@:to-string tmp-unit)
-        5 0))
+        5 0 (chr 32)))
       ((numberp tmp-unit)
               (string:number-format (@:to-string tmp-unit)
-        5 3))
+        5 3 (chr 32)))
       (t (@:to-string tmp-unit))))
     (mode_tile (strcat (chr c%)
       (itoa r%))
@@ -13675,7 +13680,7 @@ or (std:rgb 0.999 0 0);红色"
     (set_tile (strcat "rno"
       (itoa r%))
           (string:number-format (@:to-string (+ r% (* per-page curr-page)))
-      7 0)))
+      7 0 (chr 32))))
       (while (< r% per-page)
     (repeat (length (car tmp-data))
           (set_tile (strcat (chr c%)
