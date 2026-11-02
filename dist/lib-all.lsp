@@ -1726,12 +1726,12 @@
   )
    (t (vlax-curve-getdistatparam curve (vlax-curve-getendparam curve)))))
 
-(defun curve:lwpl-cocircle-bulge (first second last o / r half sag)
-  "求共圆点列 first..last（圆心 o）所成圆弧的凸度，方向由点列走向决定。"
+(defun curve:lwpl-cocircle-bulge (first second last-pt o / r half sag)
+  "求共圆点列 first..last-pt（圆心 o）所成圆弧的凸度，方向由点列走向决定。"
   "number - 凸度"
   (setq r (distance o first))
-  (setq half (* 0.5 (distance first last)))
-  (setq sag (- r (distance o (point:mid first last))))
+  (setq half (* 0.5 (distance first last-pt)))
+  (setq sag (- r (distance o (point:mid first last-pt))))
   (if (> (geometry:turn-right-p first second o) 0)
     (/ sag half)
     (- (/ sag half))))
@@ -6326,8 +6326,13 @@ row-tol：同排容差（建议 1.5 x 字高），nil 视作 0（只认同 y）�
 			     '(lambda (p)
 				(block:bcs2wcs p base
 					       (cdr (assoc 10 (entget ref)))
-					       (or (cdr (assoc 50 (entget ref))) 0.0)
-					       (or (cdr (assoc 41 (entget ref))) 1.0)))
+
+					       (if (cdr (assoc 50 (entget ref)))
+						 (cdr (assoc 50 (entget ref)))
+						 0.0)
+					       (if (cdr (assoc 41 (entget ref)))
+						 (cdr (assoc 41 (entget ref)))
+						 1.0)))
 			     (apply 'point:rec-2pt->4pt bbox)))
 		  (list (list (apply 'min (mapcar 'car pts))
 			      (apply 'min (mapcar 'cadr pts))
