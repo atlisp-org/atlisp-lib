@@ -11,10 +11,10 @@
   (princ "========================================\n")
   (foreach s *test-suite*
     (test:run-suite (car s)))
-  (princ (string:format "\n--- Summary ---\nPassed: %d\nFailed: %d\nTotal: %d\n"
-                        *test-pass-count*
-                        *test-fail-count*
-                        (+ *test-pass-count* *test-fail-count*)))
+  (princ (string:format "\n--- Summary ---\nPassed: {0}\nFailed: {1}\nTotal: {2}\n"
+                        (list *test-pass-count*
+                              *test-fail-count*
+                              (+ *test-pass-count* *test-fail-count*))))
   (if (= *test-fail-count* 0)
       (princ "\nAll tests passed! ✓\n")
     (princ (strcat "\n" (itoa *test-fail-count*) " test(s) failed! ✗\n")))

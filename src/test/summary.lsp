@@ -3,4 +3,5 @@
   "返回: nil"
   "说明: 打印格式为 Pass: N, Fail: N 的摘要信息"
   "示例: (test:summary)"
-  (princ (string:format "Pass: %d, Fail: %d\n" *test-pass-count* *test-fail-count*)))
+  (princ (string:format "Pass: {0}, Fail: {1}\n"
+                        (list *test-pass-count* *test-fail-count*))))

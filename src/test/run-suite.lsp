@@ -8,7 +8,8 @@
     (if (eq (car s) suite-name)
       (progn
         (setq cases (cdr s))
-        (princ (string:format "\n=== Running Suite: %s ===\n" (vl-symbol-name suite-name)))
+        (princ (string:format "\n=== Running Suite: {0} ===\n"
+                              (list (vl-symbol-name suite-name))))
         (mapcar '(lambda (c)
                    (test:run-case (car c) (cadr c) (caddr c)))
                 cases))))
