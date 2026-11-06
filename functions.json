@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated": "2026-11-02",
+    "generated": "2026-11-07",
     "total_categories": 65,
     "total_functions": 902,
     "total_with_documentation": 715,
@@ -1156,7 +1156,7 @@
           "params": [
             "first",
             "second",
-            "last",
+            "last-pt",
             "o"
           ],
           "locals": [
@@ -1164,7 +1164,7 @@
             "half",
             "sag"
           ],
-          "description": "求共圆点列 first..last（圆心 o）所成圆弧的凸度，方向由点列走向决定。",
+          "description": "求共圆点列 first..last-pt（圆心 o）所成圆弧的凸度，方向由点列走向决定。",
           "returns": "number - 凸度",
           "examples": [],
           "dependencies": []
@@ -16019,7 +16019,7 @@
       "params": [
         "first",
         "second",
-        "last",
+        "last-pt",
         "o"
       ],
       "locals": [
@@ -16027,7 +16027,7 @@
         "half",
         "sag"
       ],
-      "description": "求共圆点列 first..last（圆心 o）所成圆弧的凸度，方向由点列走向决定。",
+      "description": "求共圆点列 first..last-pt（圆心 o）所成圆弧的凸度，方向由点列走向决定。",
       "returns": "number - 凸度",
       "examples": [],
       "dependencies": []
