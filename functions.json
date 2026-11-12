@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "generated": "2026-11-07",
+    "generated": "2026-11-12",
     "total_categories": 65,
-    "total_functions": 902,
-    "total_with_documentation": 715,
+    "total_functions": 903,
+    "total_with_documentation": 716,
     "total_without_documentation": 187,
     "description": "@lisp 函数库 - AI Agent 可读清单",
     "naming_convention": "category:function-name (e.g. m:gcd, entity:getdxf)",
@@ -1892,7 +1892,7 @@
     },
     "dcl": {
       "description": "",
-      "count": 24,
+      "count": 25,
       "functions": [
         {
           "name": "dcl:accept",
@@ -2280,6 +2280,24 @@
           "returns": "",
           "examples": [
             "(dcl:text \\\"text1\\\" \\\"text string\\\" \\\"\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "dcl:toggle",
+          "original_name": "dcl:toggle",
+          "file": "dcl/toggle.lsp",
+          "params": [
+            "key",
+            "label",
+            "default",
+            "style"
+          ],
+          "locals": [],
+          "description": "dcl 开关（checkbox 控件）。get_tile 返回字符串 \\\"0\\\" 或 \\\"1\\\"。\nkey: 标识; label: 标签; default: 初始值 \\\"0\\\"/\\\"1\\\"; style: 附加 DCL 属性（如 \\\"width=22;\\\"）",
+          "returns": "",
+          "examples": [
+            "(dcl:toggle \\\"t1\\\" \\\"启用\\\" \\\"1\\\" \\\"width=22;\\\")"
           ],
           "dependencies": []
         }
@@ -17125,6 +17143,24 @@
       "returns": "",
       "examples": [
         "(dcl:text \\\"text1\\\" \\\"text string\\\" \\\"\\\")"
+      ],
+      "dependencies": []
+    },
+    "dcl:toggle": {
+      "name": "dcl:toggle",
+      "original_name": "dcl:toggle",
+      "file": "dcl/toggle.lsp",
+      "params": [
+        "key",
+        "label",
+        "default",
+        "style"
+      ],
+      "locals": [],
+      "description": "dcl 开关（checkbox 控件）。get_tile 返回字符串 \\\"0\\\" 或 \\\"1\\\"。\nkey: 标识; label: 标签; default: 初始值 \\\"0\\\"/\\\"1\\\"; style: 附加 DCL 属性（如 \\\"width=22;\\\"）",
+      "returns": "",
+      "examples": [
+        "(dcl:toggle \\\"t1\\\" \\\"启用\\\" \\\"1\\\" \\\"width=22;\\\")"
       ],
       "dependencies": []
     },
