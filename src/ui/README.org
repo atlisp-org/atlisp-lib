@@ -21,3 +21,19 @@
   (ui:confirm1 "是否同意以下信息。" "是-否") ;; 单行
   (ui:confirm1 '("要确认的信息内容第一行。" "要确认的信息内容第二行。") "行-不行") ;;多行
 #+end_src
+
+** ui:files-in-dir
+列出目录下指定扩展名的文件（完整路径，按文件名排序）。纯函数，不弹窗。
+
+#+begin_src lisp
+(ui:files-in-dir "D:/lib" "dwg;dwt;dws")
+(ui:files-in-dir "D:/lib" "*")
+#+end_src
+
+** ui:select-files
+文件多选面板：目录 + 文件列表 + 已选列表，支持添加/移除/上移/下移。
+返回按用户顺序排列的完整路径表；取消返回 nil。
+
+#+begin_src lisp
+(ui:select-files "选择要复制的图纸" "D:/dwg" "dwg;dwt;dws")
+#+end_src
