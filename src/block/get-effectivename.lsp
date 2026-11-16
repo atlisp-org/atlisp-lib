@@ -1,4 +1,4 @@
-﻿;; @param blk 块图元
+;; @param blk 块图元
 (defun block:get-effectivename (blkref / tem blkname *error*)
   "取得块真实名称，支持 MAC"
   (defun *error* (msg)
