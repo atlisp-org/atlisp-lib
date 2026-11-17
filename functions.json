@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "generated": "2026-11-02",
+    "generated": "2026-11-16",
     "total_categories": 65,
-    "total_functions": 902,
-    "total_with_documentation": 715,
+    "total_functions": 905,
+    "total_with_documentation": 718,
     "total_without_documentation": 187,
     "description": "@lisp 函数库 - AI Agent 可读清单",
     "naming_convention": "category:function-name (e.g. m:gcd, entity:getdxf)",
@@ -1156,7 +1156,7 @@
           "params": [
             "first",
             "second",
-            "last",
+            "last-pt",
             "o"
           ],
           "locals": [
@@ -1164,7 +1164,7 @@
             "half",
             "sag"
           ],
-          "description": "求共圆点列 first..last（圆心 o）所成圆弧的凸度，方向由点列走向决定。",
+          "description": "求共圆点列 first..last-pt（圆心 o）所成圆弧的凸度，方向由点列走向决定。",
           "returns": "number - 凸度",
           "examples": [],
           "dependencies": []
@@ -1892,7 +1892,7 @@
     },
     "dcl": {
       "description": "",
-      "count": 24,
+      "count": 25,
       "functions": [
         {
           "name": "dcl:accept",
@@ -2280,6 +2280,24 @@
           "returns": "",
           "examples": [
             "(dcl:text \\\"text1\\\" \\\"text string\\\" \\\"\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "dcl:toggle",
+          "original_name": "dcl:toggle",
+          "file": "dcl/toggle.lsp",
+          "params": [
+            "key",
+            "label",
+            "default",
+            "style"
+          ],
+          "locals": [],
+          "description": "dcl 开关（checkbox 控件）。get_tile 返回字符串 \\\"0\\\" 或 \\\"1\\\"。\nkey: 标识; label: 标签; default: 初始值 \\\"0\\\"/\\\"1\\\"; style: 附加 DCL 属性（如 \\\"width=22;\\\"）",
+          "returns": "",
+          "examples": [
+            "(dcl:toggle \\\"t1\\\" \\\"启用\\\" \\\"1\\\" \\\"width=22;\\\")"
           ],
           "dependencies": []
         }
@@ -11676,7 +11694,7 @@
     },
     "ui": {
       "description": "",
-      "count": 17,
+      "count": 19,
       "functions": [
         {
           "name": "ui:button-select",
@@ -11833,6 +11851,23 @@
           "dependencies": []
         },
         {
+          "name": "ui:dir-normalize",
+          "original_name": "ui:dir-normalize",
+          "file": "ui/files-in-dir.lsp",
+          "params": [
+            "dir"
+          ],
+          "locals": [
+            "sep"
+          ],
+          "description": "目录规范化：去掉尾部 / 或 \\\\，再补一个分隔符。dir 为 nil 返回 nil。",
+          "returns": "以分隔符结尾的目录字符串",
+          "examples": [
+            "(ui:dir-normalize \\\"D:/lib\\\") => \\\"D:\\\\\\\\lib\\\\\\\\\\\""
+          ],
+          "dependencies": []
+        },
+        {
           "name": "ui:getdist",
           "original_name": "ui:getdist",
           "file": "ui/getdist.lsp",
@@ -11948,6 +11983,24 @@
           "returns": "",
           "examples": [
             "(ui:progress1 30)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "ui:select-files-fill",
+          "original_name": "ui:select-files-fill",
+          "file": "ui/select-files.lsp",
+          "params": [
+            "key",
+            "lst"
+          ],
+          "locals": [
+            "x"
+          ],
+          "description": "清空并填充 DCL 列表框。",
+          "returns": "nil",
+          "examples": [
+            "(ui:select-files-fill \\\"box1\\\" '(\\\"a\\\" \\\"b\\\"))"
           ],
           "dependencies": []
         },
@@ -16019,7 +16072,7 @@
       "params": [
         "first",
         "second",
-        "last",
+        "last-pt",
         "o"
       ],
       "locals": [
@@ -16027,7 +16080,7 @@
         "half",
         "sag"
       ],
-      "description": "求共圆点列 first..last（圆心 o）所成圆弧的凸度，方向由点列走向决定。",
+      "description": "求共圆点列 first..last-pt（圆心 o）所成圆弧的凸度，方向由点列走向决定。",
       "returns": "number - 凸度",
       "examples": [],
       "dependencies": []
@@ -17125,6 +17178,24 @@
       "returns": "",
       "examples": [
         "(dcl:text \\\"text1\\\" \\\"text string\\\" \\\"\\\")"
+      ],
+      "dependencies": []
+    },
+    "dcl:toggle": {
+      "name": "dcl:toggle",
+      "original_name": "dcl:toggle",
+      "file": "dcl/toggle.lsp",
+      "params": [
+        "key",
+        "label",
+        "default",
+        "style"
+      ],
+      "locals": [],
+      "description": "dcl 开关（checkbox 控件）。get_tile 返回字符串 \\\"0\\\" 或 \\\"1\\\"。\nkey: 标识; label: 标签; default: 初始值 \\\"0\\\"/\\\"1\\\"; style: 附加 DCL 属性（如 \\\"width=22;\\\"）",
+      "returns": "",
+      "examples": [
+        "(dcl:toggle \\\"t1\\\" \\\"启用\\\" \\\"1\\\" \\\"width=22;\\\")"
       ],
       "dependencies": []
     },
@@ -26311,6 +26382,23 @@
       ],
       "dependencies": []
     },
+    "ui:dir-normalize": {
+      "name": "ui:dir-normalize",
+      "original_name": "ui:dir-normalize",
+      "file": "ui/files-in-dir.lsp",
+      "params": [
+        "dir"
+      ],
+      "locals": [
+        "sep"
+      ],
+      "description": "目录规范化：去掉尾部 / 或 \\\\，再补一个分隔符。dir 为 nil 返回 nil。",
+      "returns": "以分隔符结尾的目录字符串",
+      "examples": [
+        "(ui:dir-normalize \\\"D:/lib\\\") => \\\"D:\\\\\\\\lib\\\\\\\\\\\""
+      ],
+      "dependencies": []
+    },
     "ui:dyndraw": {
       "name": "ui:dyndraw",
       "original_name": "ui:dyndraw",
@@ -26541,6 +26629,24 @@
       "returns": "选中的内容",
       "examples": [
         "(ui:select \\\"请选择你需要操作的项\\\"\n'(\\\"我愿意\\\"\n\\\"不愿意\\\"\n\\\"你是一个好人\\\"))"
+      ],
+      "dependencies": []
+    },
+    "ui:select-files-fill": {
+      "name": "ui:select-files-fill",
+      "original_name": "ui:select-files-fill",
+      "file": "ui/select-files.lsp",
+      "params": [
+        "key",
+        "lst"
+      ],
+      "locals": [
+        "x"
+      ],
+      "description": "清空并填充 DCL 列表框。",
+      "returns": "nil",
+      "examples": [
+        "(ui:select-files-fill \\\"box1\\\" '(\\\"a\\\" \\\"b\\\"))"
       ],
       "dependencies": []
     },
