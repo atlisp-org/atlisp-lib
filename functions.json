@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "generated": "2026-11-16",
-    "total_categories": 65,
-    "total_functions": 905,
-    "total_with_documentation": 718,
-    "total_without_documentation": 187,
+    "generated": "2026-12-19",
+    "total_categories": 66,
+    "total_functions": 909,
+    "total_with_documentation": 721,
+    "total_without_documentation": 188,
     "description": "@lisp 函数库 - AI Agent 可读清单",
     "naming_convention": "category:function-name (e.g. m:gcd, entity:getdxf)",
     "dependency_syntax": "(require 'category:*) 或 (require '(cat1:* cat2:*))"
@@ -4463,7 +4463,7 @@
     },
     "file": {
       "description": "",
-      "count": 6,
+      "count": 7,
       "functions": [
         {
           "name": "file:list-to-stream",
@@ -4554,6 +4554,19 @@
           "returns": "",
           "examples": [],
           "dependencies": []
+        },
+        {
+          "name": "file:search",
+          "original_name": "file:search",
+          "file": "file/search.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": [
+            "string:*"
+          ]
         },
         {
           "name": "file:subst-all",
@@ -5113,7 +5126,7 @@
     },
     "geometry": {
       "description": "",
-      "count": 17,
+      "count": 18,
       "functions": [
         {
           "name": "geometry:angle",
@@ -5213,6 +5226,33 @@
           "returns": "number",
           "examples": [
             "(geometry:dist-pt-line '(0 0 0)\n'((1 0 0)(0 1 0)))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "geometry:four-param-solve",
+          "original_name": "geometry:four-param-solve",
+          "file": "geometry/four-param.lsp",
+          "params": [
+            "src",
+            "dst"
+          ],
+          "locals": [
+            "p1",
+            "p2",
+            "q1",
+            "q2",
+            "dl",
+            "ql",
+            "m",
+            "th",
+            "c",
+            "s"
+          ],
+          "description": "由两个及以上公共点解算平面四参数相似变换 dst = T + m·R(θ)·src。\n只用前两个点做精确解，更多点用 geometry:four-param-residual 报残差。",
+          "returns": "参数表 (m theta dx dy) 或 nil（点数不足/长度不等/重合点）",
+          "examples": [
+            "(geometry:four-param-solve '((0 0) (100 0)) '((1000 2000) (1000 2100)))"
           ],
           "dependencies": []
         },
@@ -8299,6 +8339,27 @@
         }
       ]
     },
+    "math": {
+      "description": "",
+      "count": 1,
+      "functions": [
+        {
+          "name": "math:tan",
+          "original_name": "math:tan",
+          "file": "math/tan.lsp",
+          "params": [
+            "x"
+          ],
+          "locals": [],
+          "description": "正切函数（AutoLISP 无全局 tan）。",
+          "returns": "实数",
+          "examples": [
+            "(math:tan 0.7853982) => 1.0"
+          ],
+          "dependencies": []
+        }
+      ]
+    },
     "matrix": {
       "description": "",
       "count": 20,
@@ -8957,20 +9018,20 @@
             "gap"
           ],
           "locals": [
-            "a",
-            "b",
-            "c",
-            "ca",
-            "cc",
-            "flag",
-            "l",
-            "l1",
-            "lst",
-            "n"
+            "half",
+            "boxes",
+            "clusters",
+            "newcl",
+            "box",
+            "cur",
+            "merged",
+            "c"
           ],
           "description": "对图元进行聚类分析，按片区求图元集的包围盒。",
-          "returns": "各图元群的包围盒(两点坐标), 组成的列表",
-          "examples": [],
+          "returns": "各图元群的包围盒(两点坐标)组成的列表，各包围盒按 gap/2 外扩且互不重叠",
+          "examples": [
+            "(pickset:cluster (ssget) 1000)"
+          ],
           "dependencies": []
         },
         {
@@ -10977,7 +11038,7 @@
     },
     "system": {
       "description": "",
-      "count": 11,
+      "count": 12,
       "functions": [
         {
           "name": "system:dir",
@@ -11032,6 +11093,26 @@
           "description": "获取本机登录过的QQ号",
           "returns": "list",
           "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "system:open-file",
+          "original_name": "system:open-file",
+          "file": "system/open-file.lsp",
+          "params": [
+            "path"
+          ],
+          "locals": [
+            "pf",
+            "win",
+            "ext",
+            "cad"
+          ],
+          "description": "按文件类型打开文件：DWG/DXF 优先用 acad.exe，其他用资源管理器。\npath: 文件完整路径；返回 T 或 nil，不弹窗。",
+          "returns": "T 或 nil",
+          "examples": [
+            "(system:open-file \\\"D:/dwg/a.dwg\\\")"
+          ],
           "dependencies": []
         },
         {
@@ -19405,6 +19486,19 @@
       "examples": [],
       "dependencies": []
     },
+    "file:search": {
+      "name": "file:search",
+      "original_name": "file:search",
+      "file": "file/search.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": [
+        "string:*"
+      ]
+    },
     "file:subst-all": {
       "name": "file:subst-all",
       "original_name": "file:subst-all",
@@ -20033,6 +20127,33 @@
       "returns": "number",
       "examples": [
         "(geometry:dist-pt-line '(0 0 0)\n'((1 0 0)(0 1 0)))"
+      ],
+      "dependencies": []
+    },
+    "geometry:four-param-solve": {
+      "name": "geometry:four-param-solve",
+      "original_name": "geometry:four-param-solve",
+      "file": "geometry/four-param.lsp",
+      "params": [
+        "src",
+        "dst"
+      ],
+      "locals": [
+        "p1",
+        "p2",
+        "q1",
+        "q2",
+        "dl",
+        "ql",
+        "m",
+        "th",
+        "c",
+        "s"
+      ],
+      "description": "由两个及以上公共点解算平面四参数相似变换 dst = T + m·R(θ)·src。\n只用前两个点做精确解，更多点用 geometry:four-param-residual 报残差。",
+      "returns": "参数表 (m theta dx dy) 或 nil（点数不足/长度不等/重合点）",
+      "examples": [
+        "(geometry:four-param-solve '((0 0) (100 0)) '((1000 2000) (1000 2100)))"
       ],
       "dependencies": []
     },
@@ -23051,6 +23172,21 @@
       "examples": [],
       "dependencies": []
     },
+    "math:tan": {
+      "name": "math:tan",
+      "original_name": "math:tan",
+      "file": "math/tan.lsp",
+      "params": [
+        "x"
+      ],
+      "locals": [],
+      "description": "正切函数（AutoLISP 无全局 tan）。",
+      "returns": "实数",
+      "examples": [
+        "(math:tan 0.7853982) => 1.0"
+      ],
+      "dependencies": []
+    },
     "matrix:hadamard-product": {
       "name": "matrix:hadamard-product",
       "original_name": "matrix:hadamard-product",
@@ -23681,20 +23817,20 @@
         "gap"
       ],
       "locals": [
-        "a",
-        "b",
-        "c",
-        "ca",
-        "cc",
-        "flag",
-        "l",
-        "l1",
-        "lst",
-        "n"
+        "half",
+        "boxes",
+        "clusters",
+        "newcl",
+        "box",
+        "cur",
+        "merged",
+        "c"
       ],
       "description": "对图元进行聚类分析，按片区求图元集的包围盒。",
-      "returns": "各图元群的包围盒(两点坐标), 组成的列表",
-      "examples": [],
+      "returns": "各图元群的包围盒(两点坐标)组成的列表，各包围盒按 gap/2 外扩且互不重叠",
+      "examples": [
+        "(pickset:cluster (ssget) 1000)"
+      ],
       "dependencies": []
     },
     "pickset:delsameent": {
@@ -25690,6 +25826,26 @@
       "description": "获取本机登录过的QQ号",
       "returns": "list",
       "examples": [],
+      "dependencies": []
+    },
+    "system:open-file": {
+      "name": "system:open-file",
+      "original_name": "system:open-file",
+      "file": "system/open-file.lsp",
+      "params": [
+        "path"
+      ],
+      "locals": [
+        "pf",
+        "win",
+        "ext",
+        "cad"
+      ],
+      "description": "按文件类型打开文件：DWG/DXF 优先用 acad.exe，其他用资源管理器。\npath: 文件完整路径；返回 T 或 nil，不弹窗。",
+      "returns": "T 或 nil",
+      "examples": [
+        "(system:open-file \\\"D:/dwg/a.dwg\\\")"
+      ],
       "dependencies": []
     },
     "system:platform": {
