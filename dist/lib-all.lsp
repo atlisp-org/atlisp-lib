@@ -6709,6 +6709,93 @@ keys：键的通配符（逗号分隔），nil 用默认（图名/图号/比例/
       (min (distance pt (car segment))
     (distance pt (cadr segment))))))
 
+(defun geometry:four-param-apply (params pt / m th dx dy x y z)
+  "按四参数变换单个点，保留 Z 坐标。"
+  "三维点"
+  "(geometry:four-param-apply (list 1.0 0.0 10.0 20.0) '(5 6))"
+  (setq m (nth 0 params)
+        th (nth 1 params)
+        dx (nth 2 params)
+        dy (nth 3 params)
+        x (car pt)
+        y (cadr pt)
+        z (if (caddr pt) (caddr pt) 0.0))
+  (list (+ dx (* m (- (* (cos th) x) (* (sin th) y))))
+        (+ dy (* m (+ (* (sin th) x) (* (cos th) y))))
+        z))
+
+(defun geometry:four-param-inverse (params / m th dx dy mi thi)
+  "求四参数逆变换，返回同格式参数表。"
+  "参数表 (m theta dx dy)"
+  "(geometry:four-param-inverse (list 2.0 (/ pi 6) 100.0 200.0))"
+  (setq m (nth 0 params)
+        th (nth 1 params)
+        dx (nth 2 params)
+        dy (nth 3 params)
+        mi (/ 1.0 m)
+        thi (- th))
+  (list mi thi
+        (- (* mi (+ (* (cos thi) dx) (* (- (sin thi)) dy))))
+        (- (* mi (+ (* (sin thi) dx) (* (cos thi) dy))))))
+
+(defun geometry:four-param-matrix (params / m th dx dy c s)
+  "把四参数转成 4×4 变换矩阵，平移在第 4 列，可直接用于 vlax-tmatrix。"
+  "4×4 矩阵"
+  "(geometry:four-param-matrix (list 2.0 0.0 100.0 200.0))"
+  (setq m (nth 0 params)
+        th (nth 1 params)
+        dx (nth 2 params)
+        dy (nth 3 params)
+        c (cos th)
+        s (sin th))
+  (list (list (* m c) (- (* m s)) 0.0 dx)
+        (list (* m s) (* m c) 0.0 dy)
+        (list 0.0 0.0 1.0 0.0)
+        (list 0.0 0.0 0.0 1.0)))
+
+(defun geometry:four-param-residual (params src dst / maxd d)
+  "计算所有公共点回代后的最大距离残差。"
+  "实数（无点对时返回 nil）"
+  "(geometry:four-param-residual params src dst)"
+  (if (and src dst (= (length src) (length dst)))
+      (progn
+        (setq maxd 0.0)
+        (foreach d (mapcar
+                     (function
+                      (lambda (a b)
+                        (distance (geometry:four-param-apply params a) b)))
+                     src dst)
+          (if (> d maxd) (setq maxd d)))
+        maxd)))
+
+(defun geometry:four-param-solve (src dst / p1 p2 q1 q2 dl ql m th c s)
+  "由两个及以上公共点解算平面四参数相似变换 dst = T + m·R(θ)·src。
+只用前两个点做精确解，更多点用 geometry:four-param-residual 报残差。"
+  "参数表 (m theta dx dy) 或 nil（点数不足/长度不等/重合点）"
+  "(geometry:four-param-solve '((0 0) (100 0)) '((1000 2000) (1000 2100)))"
+  (if (and src dst
+           (>= (length src) 2)
+           (= (length src) (length dst)))
+      (progn
+        (setq p1 (car src) p2 (cadr src)
+              q1 (car dst) q2 (cadr dst)
+              dl (distance (list (car p1) (cadr p1) 0.0)
+                           (list (car p2) (cadr p2) 0.0))
+              ql (distance (list (car q1) (cadr q1) 0.0)
+                           (list (car q2) (cadr q2) 0.0)))
+        (if (or (< dl 1e-12) (< ql 1e-12))
+            nil
+            (progn
+              (setq m (/ ql dl)
+                    th (- (angle q1 q2) (angle p1 p2))
+                    c (cos th)
+                    s (sin th))
+              (list m th
+                    (- (car q1)
+                       (* m (- (* c (car p1)) (* s (cadr p1)))))
+                    (- (cadr q1)
+                       (* m (+ (* s (car p1)) (* c (cadr p1)))))))))))
+
 (defun geometry:merge-box (box1 box2 / ax1 ax2 ay1 ay2 bx1 bx2 by1 by2)
   "合并两个包围盒，不管两个盒子是否有重叠。"
   "总包围盒"
@@ -7056,6 +7143,196 @@ keys：键的通配符（逗号分隔），nil 用默认（图名/图号/比例/
   (read (@::post (strcat (@::uri)"/api/decode-json")
   str)))
 
+(defun json:decode (str / len res)
+  "解析 JSON 字符串为 Lisp 数据（对象→关联表，数组→列表，true→T，false/null→nil）。"
+  "任意 Lisp 数据或 nil"
+  "(json:decode \"{\\\"a\\\":[1,2,true]}\")"
+  (if (and (stringp str) (> (strlen str) 0))
+      (progn
+        (setq len (strlen str))
+        (setq res (json:decode-value str (json:decode-ws str 1 len) len))
+        (if res (car res) nil))
+    nil))
+
+(defun json:decode-array (str pos len / i items res go)
+  "解析 JSON 数组（pos 指向左方括号），返回 (列表 . 新位置)。"
+  "点对或 nil"
+  "(json:decode-array \"[1,2]\" 1 5)"
+  (setq i (json:decode-ws str (1+ pos) len)
+        items nil)
+  (if (and (<= i len) (= (substr str i 1) "]"))
+      (cons nil (1+ i))
+    (progn
+      (setq go T)
+      (while (and go (<= i len))
+        (setq res (json:decode-value str i len))
+        (if (null res)
+            (setq go nil)
+          (progn
+            (setq items (cons (car res) items)
+                  i (json:decode-ws str (cdr res) len))
+            (cond
+              ((and (<= i len) (= (substr str i 1) ","))
+               (setq i (json:decode-ws str (1+ i) len)))
+              ((and (<= i len) (= (substr str i 1) "]"))
+               (setq go nil))
+              (t (setq go nil))))))
+      (if (and (<= i len) (= (substr str i 1) "]"))
+          (cons (reverse items) (1+ i))
+        nil))))
+
+(defun json:decode-hex (s / i c d v ok)
+  "解析 4 位十六进制字符串为整数，非法返回 nil。"
+  "整数或 nil"
+  "(json:decode-hex \"4E2D\") => 20013"
+  (if (and (stringp s) (= (strlen s) 4))
+      (progn
+        (setq i 1 v 0 ok T)
+        (while (and ok (<= i 4))
+          (setq c (strcase (substr s i 1))
+                d (vl-string-search c "0123456789ABCDEF"))
+          (if d
+              (setq v (+ (* v 16) d))
+            (setq ok nil))
+          (setq i (1+ i)))
+        (if ok v nil))
+    nil))
+
+(defun json:decode-number (str pos len / i c token)
+  "解析 JSON 数字，返回 (数值 . 新位置)。"
+  "点对或 nil"
+  "(json:decode-number \"123\" 1 3)"
+  (setq i pos)
+  (while (and (<= i len)
+              (setq c (ascii (substr str i 1)))
+              (or (<= 48 c 57)
+                  (member c '(45 43 46 101 69))))
+    (setq i (1+ i)))
+  (setq token (substr str pos (- i pos)))
+  (if (or (= token "") (null token))
+      nil
+    (if (and (null (vl-string-search "." token))
+             (null (vl-string-search "e" token))
+             (null (vl-string-search "E" token)))
+        (cons (atoi token) i)
+      (cons (atof token) i))))
+
+(defun json:decode-object (str pos len / i kres vres pairs go)
+  "解析 JSON 对象（pos 指向左花括号），返回 (关联表 . 新位置)。"
+  "点对或 nil"
+  "(json:decode-object \"{\\\"a\\\":1}\" 1 7)"
+  (setq i (json:decode-ws str (1+ pos) len)
+        pairs nil)
+  (if (and (<= i len) (= (substr str i 1) "}"))
+      (cons nil (1+ i))
+    (progn
+      (setq go T)
+      (while (and go (<= i len))
+        (setq kres (if (= (substr str i 1) "\"")
+                       (json:decode-string str i len)
+                     nil))
+        (if (null kres)
+            (setq go nil)
+          (progn
+            (setq i (json:decode-ws str (cdr kres) len))
+            (if (and (<= i len) (= (substr str i 1) ":"))
+                (progn
+                  (setq i (json:decode-ws str (1+ i) len)
+                        vres (json:decode-value str i len))
+                  (if (null vres)
+                      (setq go nil)
+                    (progn
+                      (setq pairs (cons (cons (car kres) (car vres)) pairs)
+                            i (json:decode-ws str (cdr vres) len))
+                      (cond
+                        ((and (<= i len) (= (substr str i 1) ","))
+                         (setq i (json:decode-ws str (1+ i) len)))
+                        ((and (<= i len) (= (substr str i 1) "}"))
+                         (setq go nil))
+                        (t (setq go nil))))))
+              (setq go nil)))))
+      (if (and (<= i len) (= (substr str i 1) "}"))
+          (cons (reverse pairs) (1+ i))
+        nil))))
+
+(defun json:decode-string (str pos len / i ch esc out done code lo)
+  "解析 JSON 字符串（pos 指向起始引号），返回 (值 . 新位置)。"
+  "点对或 nil"
+  "(json:decode-string \"\\\"a\\\"\" 1 3)"
+  (setq i (1+ pos)
+        out nil
+        done nil)
+  (while (and (<= i len) (not done))
+    (setq ch (substr str i 1))
+    (cond
+      ((= ch "\"")
+       (setq done T i (1+ i)))
+      ((= ch "\\")
+       (setq esc (substr str (1+ i) 1))
+       (cond
+         ((= esc "\"") (setq out (cons "\"" out) i (+ i 2)))
+         ((= esc "\\") (setq out (cons "\\" out) i (+ i 2)))
+         ((= esc "/") (setq out (cons "/" out) i (+ i 2)))
+         ((= esc "b") (setq out (cons (chr 8) out) i (+ i 2)))
+         ((= esc "f") (setq out (cons (chr 12) out) i (+ i 2)))
+         ((= esc "n") (setq out (cons (chr 10) out) i (+ i 2)))
+         ((= esc "r") (setq out (cons (chr 13) out) i (+ i 2)))
+         ((= esc "t") (setq out (cons (chr 9) out) i (+ i 2)))
+         ((= esc "u")
+          (setq code (json:decode-hex (substr str (+ i 2) 4))
+                i (+ i 6))
+          (if (and code (<= 55296 code 56319)
+                   (= (substr str i 2) "\\u"))
+              (progn
+                (setq lo (json:decode-hex (substr str (+ i 2) 4)))
+                (if (and lo (<= 56320 lo 57343))
+                    (setq code (+ 65536
+                                  (* 1024 (- code 55296))
+                                  (- lo 56320))
+                          i (+ i 6)))))
+          (if code
+              (setq out (cons (chr code) out))
+            (setq done T)))
+         (t (setq out (cons esc out) i (+ i 2)))))
+      (t
+       (setq out (cons ch out) i (1+ i)))))
+  (if done
+      (cons (if out (apply 'strcat (reverse out)) "") i)
+    nil))
+
+(defun json:decode-value (str pos len / ch c)
+  "解析 JSON 值，返回 (值 . 新位置)。"
+  "点对或 nil"
+  "(json:decode-value \"true\" 1 4)"
+  (if (or (> pos len) (< pos 1))
+      nil
+    (progn
+      (setq ch (substr str pos 1)
+            c (ascii ch))
+      (cond
+        ((= ch "{") (json:decode-object str pos len))
+        ((= ch "[") (json:decode-array str pos len))
+        ((= ch "\"") (json:decode-string str pos len))
+        ((and (= ch "t") (= (substr str pos 4) "true"))
+         (cons 'T (+ pos 4)))
+        ((and (= ch "f") (= (substr str pos 5) "false"))
+         (cons nil (+ pos 5)))
+        ((and (= ch "n") (= (substr str pos 4) "null"))
+         (cons nil (+ pos 4)))
+        ((or (= c 45) (<= 48 c 57))
+         (json:decode-number str pos len))
+        (t nil)))))
+
+(defun json:decode-ws (str pos len / c)
+  "跳过 JSON 空白字符，返回下一个非空白位置。"
+  "整数"
+  "(json:decode-ws \" 1\" 1 2) => 2"
+  (while (and (<= pos len)
+              (setq c (ascii (substr str pos 1)))
+              (member c '(32 9 10 13)))
+    (setq pos (1+ pos)))
+  pos)
+
 (defun json:encode-from-alist (lst / lst2array )
   "将关联列表转化为json串,测试版"
   "list"
@@ -7102,6 +7379,114 @@ keys：键的通配符（逗号分隔），nil 用默认（图名/图号/比例/
   (@::post (strcat (@::uri)"/api/encode-json")
   (vl-prin1-to-string  alist)
   ))
+
+(defun json:alist-p (v / ok)
+  "判断列表是否为可编码为 JSON 对象的关联表（键为字符串或符号）。"
+  "T 或 nil"
+  "(json:alist-p '((\"a\" . 1))) => T"
+  (setq ok T)
+  (foreach p v
+    (if (not (and (vl-consp p)
+                  (or (stringp (car p)) (= (type (car p)) 'SYM))))
+        (setq ok nil)))
+  (and ok v))
+
+(defun json:encode (data / enc-key enc-num enc-val)
+  "将 Lisp 数据编码为 JSON 字符串。"
+  "字符串"
+  "(json:encode '((\"name\" . \"a\") (\"n\" . 1))) => \"{\\\"name\\\":\\\"a\\\",\\\"n\\\":1}\""
+  (if (null string:from-list) (require 'string:*))
+  (defun enc-key (k)
+    (cond ((stringp k) k)
+          ((= (type k) 'SYM) (vl-symbol-name k))
+          (t (vl-princ-to-string k))))
+  (defun enc-num (n / s)
+    (if (= n (fix n))
+        (itoa (fix n))
+      (progn
+        (setq s (rtos n 2 8))
+        (while (and (> (strlen s) 0)
+                    (= (substr s (strlen s) 1) "0"))
+          (setq s (substr s 1 (1- (strlen s)))))
+        (if (and (> (strlen s) 0)
+                 (= (substr s (strlen s) 1) "."))
+            (setq s (substr s 1 (1- (strlen s)))))
+        s)))
+  (defun enc-val (v)
+    (cond
+      ((null v) "null")
+      ((eq v 'T) "true")
+      ((numberp v) (enc-num v))
+      ((stringp v) (strcat "\"" (json:escape v) "\""))
+      ((= (type v) 'SYM) (strcat "\"" (json:escape (vl-symbol-name v)) "\""))
+      ((listp v)
+       (if (json:alist-p v)
+           (strcat "{"
+                   (string:from-list
+                    (mapcar
+                     (function
+                      (lambda (p)
+                        (strcat "\"" (json:escape (enc-key (car p)))
+                                "\":" (enc-val (cdr p)))))
+                     v)
+                    ",")
+                   "}")
+         (strcat "["
+                 (string:from-list (mapcar 'enc-val v) ",")
+                 "]")))
+      (t (strcat "\"" (json:escape (vl-princ-to-string v)) "\""))))
+  (enc-val data))
+
+(defun json:escape (str / res i cp)
+  "转义 JSON 字符串中的特殊字符（不含外层引号），非 ASCII 输出 \\uXXXX。"
+  "字符串"
+  "(json:escape \"a\\\"b\") => \"a\\\\\\\"b\""
+  (setq str (if (stringp str) str "")
+        res nil
+        i 1)
+  (while (<= i (strlen str))
+    (setq cp (ascii (substr str i 1)))
+    (setq res
+          (cons
+           (cond
+             ((= cp 34) "\\\"")
+             ((= cp 92) "\\\\")
+             ((= cp 8) "\\b")
+             ((= cp 9) "\\t")
+             ((= cp 10) "\\n")
+             ((= cp 12) "\\f")
+             ((= cp 13) "\\r")
+             ((< cp 32) (strcat "\\u" (json:hex4 cp)))
+             ((> cp 126) (json:unicode-escape cp))
+             (t (chr cp)))
+           res))
+    (setq i (1+ i)))
+  (if res (apply 'strcat (reverse res)) ""))
+
+(defun json:hex4 (n / hex s i d)
+  "把 0-65535 的整数格式化为 4 位大写十六进制。"
+  "字符串"
+  "(json:hex4 20013) => \"4E2D\""
+  (setq hex "0123456789ABCDEF"
+        s ""
+        i 3)
+  (while (>= i 0)
+    (setq d (logand (lsh n (- (* 4 i))) 15))
+    (setq s (strcat s (substr hex (1+ d) 1)))
+    (setq i (1- i)))
+  s)
+
+(defun json:unicode-escape (cp / hi lo)
+  "把 Unicode 码点转为 JSON 的 \\uXXXX 转义（超出 BMP 用 UTF-16 代理对）。"
+  "字符串"
+  "(json:unicode-escape 20013) => \"\\u4E2D\""
+  (cond
+    ((< cp 65536) (strcat "\\u" (json:hex4 cp)))
+    (t
+     (setq cp (- cp 65536)
+           hi (+ 55296 (lsh cp -10))
+           lo (+ 56320 (logand cp 1023)))
+     (strcat "\\u" (json:hex4 hi) "\\u" (json:hex4 lo)))))
 
 (defun json:parse (str / lst-str flag-escape flag-quote flag-keylevel flag-arraylevel atom-str-lst pre-char curr-char)
   "JSON 字符串转化为 Lisp 列表"
@@ -8879,6 +9264,12 @@ id 取自 (library:search ...) 返回的 :id。找不到时退化为按关键字
           (member x lst1)))
       lst2)))
 
+(defun math:tan (x)
+  "正切函数（AutoLISP 无全局 tan）。"
+  "实数"
+  "(math:tan 0.7853982) => 1.0"
+  (/ (sin x) (cos x)))
+
 (defun matrix:hadamard-product (m1 m2)
   "mxn矩阵与mxn 矩阵的Hadamard积记作A*B。其元素定义为两个矩阵对应元素的乘积的m×n矩阵"
   "matrix"
@@ -9095,6 +9486,203 @@ id 取自 (library:search ...) 返回的 :id。找不到时退化为按关键字
   (vla-ZoomCenter *acad* (vlax-make-variant(music-die:list-to-var (list ctr))) vsize)
   )
 
+(defun net:http-json (method uri body / resp res)
+  "发送 HTTP 请求并解析 JSON 响应，失败返回 nil。"
+  "列表或 nil"
+  "(net:http-json \"GET\" \"https://atlisp.cn/api/health\" nil)"
+  (if (null json:decode) (require 'json:*))
+  (setq resp (net:http-request method uri body "application/json" nil 30))
+  (if resp
+      (progn
+        (setq res (vl-catch-all-apply 'json:decode (list resp)))
+        (if (vl-catch-all-error-p res) nil res))
+    nil))
+
+(defun net:http-curl (method uri body content-type headers timeout / tmp out bodyfile
+                                                              cmd resp fp n wait-sec)
+  "用 curl 发送 HTTP 请求（WinHTTP 不可用时的回退），成功返回响应文本。"
+  "字符串或 nil"
+  "(net:http-curl \"GET\" \"https://atlisp.cn\" nil nil nil 30)"
+  (setq tmp (vl-filename-mktemp "atlisp-http" "" ".tmp"))
+  (if (or (null tmp) (not (stringp tmp)))
+      (setq tmp (strcat (vl-filename-directory (getvar "TEMPPREFIX"))
+                        "atlisp-http.tmp")))
+  (setq out (strcat tmp ".out")
+        bodyfile (strcat tmp ".body")
+        wait-sec (if (and timeout (numberp timeout) (> timeout 0))
+                     timeout
+                   30))
+  (setq cmd (strcat "curl -sS -f --max-time " (itoa wait-sec)
+                    " -X " method))
+  (if content-type
+      (setq cmd (strcat cmd " -H "
+                        (net:shell-quote (strcat "Content-Type: " content-type)))))
+  (foreach h headers
+    (setq cmd (strcat cmd " -H "
+                      (net:shell-quote (strcat (car h) ": " (cdr h))))))
+  (if (and body (member method '("POST" "PUT" "PATCH")))
+      (progn
+        (if (setq fp (open bodyfile "w"))
+            (progn (write-line body fp) (close fp)))
+        (setq cmd (strcat cmd " --data-binary @"
+                          (net:shell-quote bodyfile)))))
+  (setq cmd (strcat cmd " -o " (net:shell-quote out)
+                    " " (net:shell-quote uri)))
+  (if (getenv "WINDIR")
+      (progn
+        (startapp "cmd.exe" (strcat "/c " cmd " > NUL 2>&1"))
+        (setq n 0)
+        (while (and (not (findfile out)) (< n (* (1+ wait-sec) 5)))
+          (setq n (1+ n))
+          (sleep 0.2)))
+    (progn
+      (setvar "cmdecho" 0)
+      (vl-catch-all-apply 'command
+                          (list "shell" (strcat cmd " > /dev/null 2>&1")))
+      (setvar "cmdecho" 1)))
+  (setq resp (if (findfile out) (net:read-file out) nil))
+  (foreach f (list out bodyfile)
+    (if (and f (findfile f)) (vl-file-delete f)))
+  (if (findfile tmp) (vl-file-delete tmp))
+  resp)
+
+(defun net:http-request (method uri body content-type headers timeout / resp)
+  "发送 HTTP 请求，成功（2xx）返回响应文本，失败返回 nil。"
+  "字符串或 nil"
+  "(net:http-request \"GET\" \"https://atlisp.cn\" nil nil nil 30)"
+  (setq method (strcase (if (stringp method) method "GET")))
+  (if (or (null uri)
+          (not (stringp uri))
+          (not (wcmatch (strcase uri) "HTTP://*,HTTPS://*"))
+          (vl-string-search "\"" uri)
+          (vl-string-search "`" uri)
+          (vl-string-search "$" uri)
+          (vl-string-search " " uri))
+      nil
+    (progn
+      (setq resp (net:http-winhttp method uri body content-type headers timeout))
+      (if (null resp)
+          (setq resp (net:http-curl method uri body content-type headers timeout)))
+      resp)))
+
+(defun net:http-winhttp (method uri body content-type headers timeout / req result status)
+  "用 WinHTTP COM 发送 HTTP 请求，成功返回响应文本，失败返回 nil。"
+  "字符串或 nil"
+  "(net:http-winhttp \"GET\" \"https://atlisp.cn\" nil nil nil 30)"
+  (setq req (vl-catch-all-apply 'vlax-create-object
+                                (list "WinHttp.WinHttpRequest.5.1")))
+  (if (or (null req) (vl-catch-all-error-p req))
+      nil
+    (progn
+      (setq result
+            (vl-catch-all-apply
+             (function
+              (lambda ()
+                (vlax-invoke req 'Open method uri :vlax-false)
+                (if (and timeout (numberp timeout) (> timeout 0))
+                    (vlax-invoke req 'SetTimeouts
+                                 (* timeout 1000) (* timeout 1000)
+                                 (* timeout 1000) (* timeout 1000)))
+                (if content-type
+                    (vlax-invoke req 'SetRequestHeader "Content-Type" content-type))
+                (foreach h headers
+                  (vlax-invoke req 'SetRequestHeader (car h) (cdr h)))
+                (if (member method '("POST" "PUT" "PATCH"))
+                    (vlax-invoke req 'Send (if body body ""))
+                  (vlax-invoke req 'Send))
+                (vlax-invoke req 'WaitForResponse
+                             (if (and timeout (numberp timeout) (> timeout 0))
+                                 timeout 30))
+                (list (vlax-get-property req 'Status)
+                      (vlax-get-property req 'ResponseText))))))
+      (vl-catch-all-apply 'vlax-release-object (list req))
+      (if (or (null result) (vl-catch-all-error-p result))
+          nil
+        (progn
+          (setq status (car result))
+          (if (and (numberp status) (<= 200 status) (< status 300))
+              (cadr result)
+            nil))))))
+
+(defun net:read-file (path / fp line res)
+  "读取文本文件全部内容（保留换行），失败返回 nil。"
+  "字符串或 nil"
+  "(net:read-file \"C:/temp/a.txt\")"
+  (if (and path (findfile path))
+      (progn
+        (setq fp (open path "r"))
+        (if fp
+            (progn
+              (while (setq line (read-line fp))
+                (setq res (if res (strcat res "\n" line) line)))
+              (close fp)
+              (if res res ""))
+          nil))
+    nil))
+
+(defun net:shell-quote (str)
+  "用双引号包裹 shell 参数（供 curl 回退使用）。"
+  "字符串"
+  "(net:shell-quote \"a b\") => \"\\\"a b\\\"\""
+  (setq str (if (stringp str) str ""))
+  (strcat "\"" str "\""))
+
+(defun net:query-string (params / parts p k v)
+  "把关联表参数编码为 URL 查询串（不含前导 ?）。"
+  "字符串"
+  "(net:query-string '((\"q\" . \"a b\") (\"n\" . 1))) => \"q=a+b&n=1\""
+  (if (null string:from-list) (require 'string:*))
+  (setq parts nil)
+  (foreach p params
+    (setq k (car p)
+          v (cdr p))
+    (setq k (cond ((stringp k) k)
+                  ((numberp k) (rtos k 2 8))
+                  ((= (type k) 'SYM) (vl-symbol-name k))
+                  (t "")))
+    (setq v (cond ((stringp v) v)
+                  ((numberp v) (rtos v 2 8))
+                  ((= (type v) 'SYM) (vl-symbol-name v))
+                  (t "")))
+    (setq parts (cons (strcat (net:url-encode k) "=" (net:url-encode v))
+                      parts)))
+  (if parts (string:from-list (reverse parts) "&") ""))
+
+(defun net:url-encode (str / hex i cp bytes buf b)
+  "对字符串做 URL 百分号编码（按 UTF-8 字节编码，空格转为 +）。"
+  "字符串"
+  "(net:url-encode \"a b&c\") => \"a+b%26c\""
+  (setq str (if (stringp str) str "")
+        hex "0123456789ABCDEF"
+        buf nil
+        i 1)
+  (while (<= i (strlen str))
+    (setq cp (ascii (substr str i 1)))
+    (cond
+      ((or (<= 48 cp 57) (<= 65 cp 90) (<= 97 cp 122)
+           (= cp 45) (= cp 46) (= cp 95) (= cp 126))
+       (setq buf (cons (chr cp) buf)))
+      ((= cp 32) (setq buf (cons "+" buf)))
+      (t
+       (setq bytes
+             (cond
+               ((< cp 128) (list cp))
+               ((< cp 2048) (list (logior 192 (lsh cp -6))
+                                  (logior 128 (logand 63 cp))))
+               ((< cp 65536) (list (logior 224 (lsh cp -12))
+                                   (logior 128 (logand 63 (lsh cp -6)))
+                                   (logior 128 (logand 63 cp))))
+               (t (list (logior 240 (lsh cp -18))
+                        (logior 128 (logand 63 (lsh cp -12)))
+                        (logior 128 (logand 63 (lsh cp -6)))
+                        (logior 128 (logand 63 cp))))))
+       (foreach b bytes
+         (setq buf (cons "%" buf)
+               buf (cons (substr hex (1+ (/ b 16)) 1) buf)
+               buf (cons (substr hex (1+ (rem b 16)) 1) buf)))))
+    (setq i (1+ i)))
+  (if buf (apply 'strcat (reverse buf)) ""))
+
 (defun p:consp (lst)
   "判断是否为构造表，这里 nil 不是构造表"
   "T or nil"
@@ -9248,71 +9836,35 @@ id 取自 (library:search ...) 返回的 :id。找不到时退化为按关键字
 		       (entity:getbox x 0)))
 	      ss)))
 
-(defun pickset:cluster (ss gap / a b c ca cc flag l l1 lst n)
+(defun pickset:cluster (ss gap / half boxes clusters newcl box cur merged c)
   "对图元进行聚类分析，按片区求图元集的包围盒。"
-  "各图元群的包围盒(两点坐标), 组成的列表"
-  (if ss (progn (setq l (vl-sort (pickset:boxs ss)
-          (quote (lambda (box1 box2 / ax1 ax2 ay1 bx1 bx2 by1)
-              (if (equal (setq ax1 (caar box1))
-                  (setq bx1 (caar box2))
-                  0.001)
-        (if (equal (setq ay1 (cadar box1))
-          (setq by1 (cadar box2))
-          0.001)
-                  (if (equal (setq ax2 (caadr box1))
-                      (setq bx2 (caadr box2))
-                      0.001)
-          (< (cadadr box1)
-                      (cadadr box2))
-          (< ax2 bx2))
-                  (< ay1 by1))
-        (< ax1 bx1))))))
-      (setq gap (* gap 0.5))
-      (setq l (mapcar (quote (lambda (x)
-              (list (list (- (caar x)
-          gap)
-                  (- (cadar x)
-          gap))
-        (list (+ (caadr x)
-          gap)
-                  (+ (cadadr x)
-          gap)))))
-          l))
-      (setq k t r nil)
-      (while k (setq a (car l)
-          lst nil)
-    (while (setq ca (car l))
-          (setq l (cdr l))
-          (if (geometry:box-intersectp a (setq ca (car l)))
-      (progn (setq c (geometry:merge-box a ca))
-              (setq a c))
-      (if (setq cc (vl-some (quote (lambda (x)
-                      (if (geometry:box-intersectp a x)
-            (list (geometry:merge-box a x)
-                          x))))
-                  lst))
-              (progn (if (not (equal (car cc)
-                      (cadr cc)))
-                  (setq lst (subst (car cc)
-                      (cadr cc)
-                      lst)))
-        (setq a ca))
-              (setq lst (cons a lst)
-        a ca))))
-    (if (= (length lst)
-      (length r))
-          (setq k nil)
-          (setq r lst l lst)))))
-  (setq l (mapcar (quote (lambda (x)
-          (list (list (- (caar x)
-        gap)
-              (- (cadar x)
-        gap))
-      (list (+ (caadr x)
-        gap)
-              (+ (cadadr x)
-        gap)))))
-      lst)))
+  "各图元群的包围盒(两点坐标)组成的列表，各包围盒按 gap/2 外扩且互不重叠"
+  "(pickset:cluster (ssget) 1000)"
+  (setq half (/ (if (and (numberp gap) (> gap 0)) gap 0.0) 2.0))
+  (if (and ss (setq boxes (pickset:boxs ss)))
+      (progn
+
+        (setq boxes
+              (mapcar
+               '(lambda (x)
+                  (list (list (- (caar x) half)
+                              (- (cadar x) half))
+                        (list (+ (caadr x) half)
+                              (+ (cadadr x) half))))
+               boxes))
+        (setq clusters nil)
+        (foreach box boxes
+          (setq cur box merged t)
+          (while merged
+            (setq merged nil newcl nil)
+            (foreach c clusters
+              (if (geometry:box-intersectp cur c)
+                  (setq cur (geometry:merge-box cur c)
+                        merged t)
+                  (setq newcl (cons c newcl))))
+            (setq clusters newcl))
+          (setq clusters (cons cur clusters)))
+        (reverse clusters))))
 
 (defun pickset:delsameent (ss / list1 s9 xy)
   "删除重复图元\n参数:\nss:选择集"
@@ -12949,6 +13501,49 @@ or (std:rgb 0.999 0 0);红色"
   )
   (princ))
 
+(defun ui:dir-normalize (dir / sep)
+  "目录规范化：去掉尾部 / 或 \\，再补一个分隔符。dir 为 nil 返回 nil。"
+  "以分隔符结尾的目录字符串"
+  "(ui:dir-normalize \"D:/lib\") => \"D:\\\\lib\\\\\""
+  (if (null dir)
+      nil
+      (progn
+        (while (and (> (strlen dir) 0)
+                    (member (last (vl-string->list dir)) '(47 92)))
+          (setq dir (substr dir 1 (1- (strlen dir)))))
+        (setq sep (if (and (boundp '$platform) (eq $platform 'linux)) "/" (chr 92)))
+        (strcat dir sep))))
+
+(defun ui:files-in-dir (dir exts / d pats res seen f key fkey)
+  "列出目录下指定扩展名的文件（完整路径，按文件名排序）。
+dir 不存在或不是目录返回 nil；exts 为分号分隔的扩展名（如 \"dwg;dwt;dws\"），
+\"*\" 表示全部。纯函数，不弹窗，便于 MCP 直接测试。"
+  "字符串列表或 nil"
+  "(ui:files-in-dir \"D:/lib\" \"dwg;dwt\")"
+  (if (or (null dir) (not (vl-file-directory-p dir)))
+      nil
+      (progn
+        (setq d (ui:dir-normalize dir))
+        (if (or (null exts) (= exts "") (= exts "*"))
+            (setq pats (list "*"))
+            (setq pats (mapcar (function (lambda (e)
+                                           (if (= e "*") "*" (strcat "*." e))))
+                               (string:split exts ";"))))
+        (setq res nil seen nil)
+        (foreach key pats
+          (setq key (vl-string-trim " " key))
+          (if (/= key "")
+              (foreach f (vl-directory-files d key 1)
+                (setq fkey (strcase f T))
+                (if (not (member fkey seen))
+                    (progn
+                      (setq seen (cons fkey seen))
+                      (setq res (cons (strcat d f) res)))))))
+        (vl-sort res
+                 (function (lambda (a b)
+                             (< (strcase (vl-filename-base a) T)
+                                (strcase (vl-filename-base b) T))))))))
+
 (defun ui:getdist (msg / flag sn ents ss)
   "当按下键盘数字键时，返回数值，当鼠标左键点取文字或标注时，取文字或标注的值。"
   "Number"
@@ -13421,6 +14016,188 @@ or (std:rgb 0.999 0 0);红色"
       (if (>= ratio 100)
     (setq progress (acet-ui-progress))))
   (princ "没有安装 ExpressTools")))
+
+(defun ui:select-files (msg def ext / dcl dcl-fp dch ui-msg ui-ext ui-dir
+                            ui-files ui-sel ui-result)
+  "文件多选面板：目录 + 文件列表 + 已选列表，支持添加/移除/上移/下移。
+msg: 标题；def: 默认目录；ext: 分号分隔扩展名（\"*\" 全部）。
+返回按用户顺序排列的完整路径表；取消返回 nil。目录扫描见 ui:files-in-dir。"
+  "字符串列表或 nil"
+  "(ui:select-files \"选择要复制的图纸\" \"D:/dwg\" \"dwg;dwt;dws\")"
+  (setq dcl (strcat (if @:*tmp-path* @:*tmp-path* "") "tmp-select-files.dcl")
+        ui-msg (if (and msg (/= msg "")) msg "选择文件")
+        ui-ext (if (and ext (/= ext "")) ext "*")
+        ui-result nil
+        ui-sel nil)
+  (setq dcl-fp (open dcl "w"))
+  (if (null dcl-fp)
+      (progn (princ "\nui:select-files: 无法创建临时 DCL。") nil)
+      (progn
+        (foreach x
+          '("files : dialog {"
+            "  label = \"选择文件\";"
+            "  : text { key = \"title\"; width = 58; }"
+            "  : row {"
+            "    : edit_box { key = \"dir\"; label = \"文件夹:\"; width = 52; }"
+            "    : button { key = \"brw\"; label = \"浏览...\"; }"
+            "  }"
+            "  : row {"
+            "    : column {"
+            "      : list_box { key = \"box1\"; width = 38; height = 15; multiple_select = true; }"
+            "      : button { key = \"add\"; label = \"添加 >\"; }"
+            "    }"
+            "    : column {"
+            "      : button { key = \"up\"; label = \"上移\"; }"
+            "      : button { key = \"dn\"; label = \"下移\"; }"
+            "      : button { key = \"del\"; label = \"< 移除\"; }"
+            "    }"
+            "    : list_box { key = \"box2\"; width = 38; height = 15; multiple_select = true; }"
+            "  }"
+            "  ok_cancel;"
+            "}")
+          (write-line x dcl-fp))
+        (close dcl-fp)
+        (setq dch (load_dialog dcl))
+        (if (< dch 1)
+            (progn
+              (vl-file-delete dcl)
+              (princ "\nui:select-files: DCL 加载失败。")
+              nil)
+            (if (not (new_dialog "files" dch))
+                (progn
+                  (unload_dialog dch)
+                  (vl-file-delete dcl)
+                  (princ "\nui:select-files: 无法打开面板。")
+                  nil)
+                (progn
+              (set_tile "title" ui-msg)
+              (setq ui-dir (ui:dir-normalize
+                            (if (and def (/= def "") (vl-file-directory-p def))
+                                def
+                                (getvar "DWGPREFIX"))))
+              (set_tile "dir" ui-dir)
+              (ui:select-files-refresh)
+              (ui:select-files-fill "box2" ui-sel)
+              (mode_tile "add" 1)
+              (mode_tile "del" 1)
+              (mode_tile "up" 1)
+              (mode_tile "dn" 1)
+              (action_tile "brw"
+                           "(setq ui-dir (ui:dir-normalize (ui:select-files-browse ui-dir))) (set_tile \"dir\" ui-dir) (ui:select-files-refresh)")
+              (action_tile "dir"
+                           "(if (= 1 $reason) (progn (setq ui-dir (ui:dir-normalize $value)) (set_tile \"dir\" ui-dir) (ui:select-files-refresh)))")
+              (action_tile "box1"
+                           "(mode_tile \"add\" (if (= $value \"\") 1 0))")
+              (action_tile "box2"
+                           "(progn (mode_tile \"del\" (if (= $value \"\") 1 0)) (mode_tile \"up\" (if (= $value \"\") 1 0)) (mode_tile \"dn\" (if (= $value \"\") 1 0)))")
+              (action_tile "add" "(ui:select-files-add)")
+              (action_tile "del" "(ui:select-files-del)")
+              (action_tile "up" "(ui:select-files-move -1)")
+              (action_tile "dn" "(ui:select-files-move 1)")
+              (action_tile "accept" "(setq ui-result ui-sel) (done_dialog 1)")
+              (start_dialog)
+              (unload_dialog dch)
+              (if (findfile dcl) (vl-file-delete dcl))
+              ui-result))))))
+
+(defun ui:select-files-add ()
+  "把 box1 中选中的文件加入已选列表（去重）。"
+  "nil"
+  "(ui:select-files-add)"
+  (foreach i (ui:select-files-idx (get_tile "box1"))
+    (if (and (nth i ui-files) (not (member (nth i ui-files) ui-sel)))
+        (setq ui-sel (append ui-sel (list (nth i ui-files))))))
+  (ui:select-files-fill "box2" ui-sel))
+
+(defun ui:select-files-browse (dir / app shl hwd fld slf pth)
+  "选择文件夹；COM 不可用返回原 dir。"
+  "目录字符串"
+  "(ui:select-files-browse \"D:/\")"
+  (setq app (vl-catch-all-apply 'vlax-get-acad-object nil)
+        shl (if (vl-catch-all-error-p app) nil
+                (vl-catch-all-apply 'vla-getinterfaceobject (list app "shell.application")))
+        hwd (if (vl-catch-all-error-p app) 0
+                (vl-catch-all-apply 'vla-get-hwnd (list app))))
+  (if (or (null shl) (vl-catch-all-error-p shl))
+      dir
+      (progn
+        (if (vl-catch-all-error-p hwd) (setq hwd 0))
+        (setq fld (vl-catch-all-apply 'vlax-invoke-method
+                                      (list shl 'browseforfolder hwd "选择文件夹" 0 dir)))
+        (if (vl-catch-all-error-p fld)
+            dir
+            (progn
+              (setq slf (vl-catch-all-apply 'vlax-get-property (list fld 'self)))
+              (setq pth (if (vl-catch-all-error-p slf)
+                            nil
+                            (vl-catch-all-apply 'vlax-get-property (list slf 'path))))
+              (if fld (vl-catch-all-apply 'vlax-release-object (list fld)))
+              (if slf (vl-catch-all-apply 'vlax-release-object (list slf)))
+              (if shl (vl-catch-all-apply 'vlax-release-object (list shl)))
+              (if (vl-catch-all-error-p pth) dir pth))))))
+
+(defun ui:select-files-del (/ ui-idxs ui-res ui-i)
+  "从已选列表移除 box2 中选中的项。"
+  "nil"
+  "(ui:select-files-del)"
+  (setq ui-idxs (ui:select-files-idx (get_tile "box2"))
+        ui-res nil
+        ui-i 0)
+  (foreach f ui-sel
+    (if (not (member ui-i ui-idxs)) (setq ui-res (append ui-res (list f))))
+    (setq ui-i (1+ ui-i)))
+  (setq ui-sel ui-res)
+  (ui:select-files-fill "box2" ui-sel))
+
+(defun ui:select-files-fill (key lst / x)
+  "清空并填充 DCL 列表框。"
+  "nil"
+  "(ui:select-files-fill \"box1\" '(\"a\" \"b\"))"
+  (start_list key 3)
+  (end_list)
+  (start_list key)
+  (foreach x lst (add_list x))
+  (end_list))
+
+(defun ui:select-files-idx (s / v)
+  "把 DCL 返回的 \"0 2\" 转成整数表。"
+  "整数表"
+  "(ui:select-files-idx \"0 2\") => (0 2)"
+  (setq v (read (strcat "(" (if s s "") ")")))
+  (if v v nil))
+
+(defun ui:select-files-move (delta / idxs)
+  "把 box2 中选中的项上移（delta=-1）或下移（delta=1）。"
+  "nil"
+  "(ui:select-files-move -1)"
+  (setq idxs (ui:select-files-idx (get_tile "box2")))
+  (if (< delta 0)
+      (foreach i idxs
+        (if (> i 0)
+            (setq ui-sel (ui:select-files-swap ui-sel i (1- i)))))
+      (foreach i (reverse idxs)
+        (if (< i (1- (length ui-sel)))
+            (setq ui-sel (ui:select-files-swap ui-sel i (1+ i))))))
+  (ui:select-files-fill "box2" ui-sel))
+
+(defun ui:select-files-refresh ()
+  "按当前 ui-dir / ui-ext 重新扫描 box1。"
+  "nil"
+  "(ui:select-files-refresh)"
+  (setq ui-files (ui:files-in-dir ui-dir ui-ext))
+  (ui:select-files-fill "box1" ui-files))
+
+(defun ui:select-files-swap (lst i j / res k x)
+  "返回交换第 i、j 项后的新表。"
+  "list"
+  "(ui:select-files-swap '(\"a\" \"b\") 0 1) => (\"b\" \"a\")"
+  (setq k 0 res nil)
+  (foreach x lst
+    (setq res (append res (list (cond ((= k i) (nth j lst))
+                                      ((= k j) (nth i lst))
+                                      (t x)))))
+    (setq k (1+ k)))
+  res)
 
 (defun ui:select-multi (str-subject lst / dcl_fp dcl-tmp dcl_id para% set-result result initget%)
   "显示列表选择面板，选择多个所需项并返回。"

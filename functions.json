@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "generated": "2026-11-16",
-    "total_categories": 65,
-    "total_functions": 905,
-    "total_with_documentation": 718,
+    "generated": "2026-12-21",
+    "total_categories": 67,
+    "total_functions": 914,
+    "total_with_documentation": 727,
     "total_without_documentation": 187,
     "description": "@lisp 函数库 - AI Agent 可读清单",
     "naming_convention": "category:function-name (e.g. m:gcd, entity:getdxf)",
@@ -5113,7 +5113,7 @@
     },
     "geometry": {
       "description": "",
-      "count": 17,
+      "count": 18,
       "functions": [
         {
           "name": "geometry:angle",
@@ -5213,6 +5213,33 @@
           "returns": "number",
           "examples": [
             "(geometry:dist-pt-line '(0 0 0)\n'((1 0 0)(0 1 0)))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "geometry:four-param-solve",
+          "original_name": "geometry:four-param-solve",
+          "file": "geometry/four-param.lsp",
+          "params": [
+            "src",
+            "dst"
+          ],
+          "locals": [
+            "p1",
+            "p2",
+            "q1",
+            "q2",
+            "dl",
+            "ql",
+            "m",
+            "th",
+            "c",
+            "s"
+          ],
+          "description": "由两个及以上公共点解算平面四参数相似变换 dst = T + m·R(θ)·src。\n只用前两个点做精确解，更多点用 geometry:four-param-residual 报残差。",
+          "returns": "参数表 (m theta dx dy) 或 nil（点数不足/长度不等/重合点）",
+          "examples": [
+            "(geometry:four-param-solve '((0 0) (100 0)) '((1000 2000) (1000 2100)))"
           ],
           "dependencies": []
         },
@@ -5652,7 +5679,7 @@
     },
     "json": {
       "description": "",
-      "count": 4,
+      "count": 7,
       "functions": [
         {
           "name": "json:decode-json-from-string",
@@ -5665,6 +5692,25 @@
           "description": "将json字符串解码成list",
           "returns": "list",
           "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "json:decode-ws",
+          "original_name": "json:decode-ws",
+          "file": "json/decode.lsp",
+          "params": [
+            "str",
+            "pos",
+            "len"
+          ],
+          "locals": [
+            "c"
+          ],
+          "description": "跳过 JSON 空白字符，返回下一个非空白位置。",
+          "returns": "整数",
+          "examples": [
+            "(json:decode-ws \\\" 1\\\" 1 2) => 2"
+          ],
           "dependencies": []
         },
         {
@@ -5693,6 +5739,45 @@
           "description": "将属性表（点对表组成的列表）编码为json字符串",
           "returns": "String",
           "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "json:alist-p",
+          "original_name": "json:alist-p",
+          "file": "json/encode.lsp",
+          "params": [
+            "v"
+          ],
+          "locals": [
+            "ok"
+          ],
+          "description": "判断列表是否为可编码为 JSON 对象的关联表（键为字符串或符号）。",
+          "returns": "T 或 nil",
+          "examples": [
+            "(json:alist-p '((\\\"a\\\" . 1))) => T"
+          ],
+          "dependencies": [
+            "string:*"
+          ]
+        },
+        {
+          "name": "json:hex4",
+          "original_name": "json:hex4",
+          "file": "json/escape.lsp",
+          "params": [
+            "n"
+          ],
+          "locals": [
+            "hex",
+            "s",
+            "i",
+            "d"
+          ],
+          "description": "把 0-65535 的整数格式化为 4 位大写十六进制。",
+          "returns": "字符串",
+          "examples": [
+            "(json:hex4 20013) => \\\"4E2D\\\""
+          ],
           "dependencies": []
         },
         {
@@ -8299,6 +8384,27 @@
         }
       ]
     },
+    "math": {
+      "description": "",
+      "count": 1,
+      "functions": [
+        {
+          "name": "math:tan",
+          "original_name": "math:tan",
+          "file": "math/tan.lsp",
+          "params": [
+            "x"
+          ],
+          "locals": [],
+          "description": "正切函数（AutoLISP 无全局 tan）。",
+          "returns": "实数",
+          "examples": [
+            "(math:tan 0.7853982) => 1.0"
+          ],
+          "dependencies": []
+        }
+      ]
+    },
     "matrix": {
       "description": "",
       "count": 20,
@@ -8651,6 +8757,102 @@
         }
       ]
     },
+    "net": {
+      "description": "",
+      "count": 4,
+      "functions": [
+        {
+          "name": "net:http-json",
+          "original_name": "net:http-json",
+          "file": "net/http-json.lsp",
+          "params": [
+            "method",
+            "uri",
+            "body"
+          ],
+          "locals": [
+            "resp",
+            "res"
+          ],
+          "description": "发送 HTTP 请求并解析 JSON 响应，失败返回 nil。",
+          "returns": "列表或 nil",
+          "examples": [
+            "(net:http-json \\\"GET\\\" \\\"https://atlisp.cn/api/health\\\" nil)"
+          ],
+          "dependencies": [
+            "json:*"
+          ]
+        },
+        {
+          "name": "net:http-winhttp",
+          "original_name": "net:http-winhttp",
+          "file": "net/http-request.lsp",
+          "params": [
+            "method",
+            "uri",
+            "body",
+            "content-type",
+            "headers",
+            "timeout"
+          ],
+          "locals": [
+            "req",
+            "result",
+            "status"
+          ],
+          "description": "用 WinHTTP COM 发送 HTTP 请求，成功返回响应文本，失败返回 nil。",
+          "returns": "字符串或 nil",
+          "examples": [
+            "(net:http-winhttp \\\"GET\\\" \\\"https://atlisp.cn\\\" nil nil nil 30)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "net:query-string",
+          "original_name": "net:query-string",
+          "file": "net/query-string.lsp",
+          "params": [
+            "params"
+          ],
+          "locals": [
+            "parts",
+            "p",
+            "k",
+            "v"
+          ],
+          "description": "把关联表参数编码为 URL 查询串（不含前导 ?）。",
+          "returns": "字符串",
+          "examples": [
+            "(net:query-string '((\\\"q\\\" . \\\"a b\\\") (\\\"n\\\" . 1))) => \\\"q=a+b&n=1\\\""
+          ],
+          "dependencies": [
+            "string:*"
+          ]
+        },
+        {
+          "name": "net:url-encode",
+          "original_name": "net:url-encode",
+          "file": "net/url-encode.lsp",
+          "params": [
+            "str"
+          ],
+          "locals": [
+            "hex",
+            "i",
+            "cp",
+            "bytes",
+            "buf",
+            "b"
+          ],
+          "description": "对字符串做 URL 百分号编码（按 UTF-8 字节编码，空格转为 +）。",
+          "returns": "字符串",
+          "examples": [
+            "(net:url-encode \\\"a b&c\\\") => \\\"a+b%26c\\\""
+          ],
+          "dependencies": []
+        }
+      ]
+    },
     "p": {
       "description": "谓词函数及测试函数。",
       "count": 19,
@@ -8957,20 +9159,20 @@
             "gap"
           ],
           "locals": [
-            "a",
-            "b",
-            "c",
-            "ca",
-            "cc",
-            "flag",
-            "l",
-            "l1",
-            "lst",
-            "n"
+            "half",
+            "boxes",
+            "clusters",
+            "newcl",
+            "box",
+            "cur",
+            "merged",
+            "c"
           ],
           "description": "对图元进行聚类分析，按片区求图元集的包围盒。",
-          "returns": "各图元群的包围盒(两点坐标), 组成的列表",
-          "examples": [],
+          "returns": "各图元群的包围盒(两点坐标)组成的列表，各包围盒按 gap/2 外扩且互不重叠",
+          "examples": [
+            "(pickset:cluster (ssget) 1000)"
+          ],
           "dependencies": []
         },
         {
@@ -20036,6 +20238,33 @@
       ],
       "dependencies": []
     },
+    "geometry:four-param-solve": {
+      "name": "geometry:four-param-solve",
+      "original_name": "geometry:four-param-solve",
+      "file": "geometry/four-param.lsp",
+      "params": [
+        "src",
+        "dst"
+      ],
+      "locals": [
+        "p1",
+        "p2",
+        "q1",
+        "q2",
+        "dl",
+        "ql",
+        "m",
+        "th",
+        "c",
+        "s"
+      ],
+      "description": "由两个及以上公共点解算平面四参数相似变换 dst = T + m·R(θ)·src。\n只用前两个点做精确解，更多点用 geometry:four-param-residual 报残差。",
+      "returns": "参数表 (m theta dx dy) 或 nil（点数不足/长度不等/重合点）",
+      "examples": [
+        "(geometry:four-param-solve '((0 0) (100 0)) '((1000 2000) (1000 2100)))"
+      ],
+      "dependencies": []
+    },
     "geometry:merge-box": {
       "name": "geometry:merge-box",
       "original_name": "geometry:merge-box",
@@ -20444,6 +20673,25 @@
       "examples": [],
       "dependencies": []
     },
+    "json:alist-p": {
+      "name": "json:alist-p",
+      "original_name": "json:alist-p",
+      "file": "json/encode.lsp",
+      "params": [
+        "v"
+      ],
+      "locals": [
+        "ok"
+      ],
+      "description": "判断列表是否为可编码为 JSON 对象的关联表（键为字符串或符号）。",
+      "returns": "T 或 nil",
+      "examples": [
+        "(json:alist-p '((\\\"a\\\" . 1))) => T"
+      ],
+      "dependencies": [
+        "string:*"
+      ]
+    },
     "json:decode-json-from-string": {
       "name": "json:decode-json-from-string",
       "original_name": "json:decode-json-from-string",
@@ -20455,6 +20703,25 @@
       "description": "将json字符串解码成list",
       "returns": "list",
       "examples": [],
+      "dependencies": []
+    },
+    "json:decode-ws": {
+      "name": "json:decode-ws",
+      "original_name": "json:decode-ws",
+      "file": "json/decode.lsp",
+      "params": [
+        "str",
+        "pos",
+        "len"
+      ],
+      "locals": [
+        "c"
+      ],
+      "description": "跳过 JSON 空白字符，返回下一个非空白位置。",
+      "returns": "整数",
+      "examples": [
+        "(json:decode-ws \\\" 1\\\" 1 2) => 2"
+      ],
       "dependencies": []
     },
     "json:encode-from-alist": {
@@ -20483,6 +20750,26 @@
       "description": "将属性表（点对表组成的列表）编码为json字符串",
       "returns": "String",
       "examples": [],
+      "dependencies": []
+    },
+    "json:hex4": {
+      "name": "json:hex4",
+      "original_name": "json:hex4",
+      "file": "json/escape.lsp",
+      "params": [
+        "n"
+      ],
+      "locals": [
+        "hex",
+        "s",
+        "i",
+        "d"
+      ],
+      "description": "把 0-65535 的整数格式化为 4 位大写十六进制。",
+      "returns": "字符串",
+      "examples": [
+        "(json:hex4 20013) => \\\"4E2D\\\""
+      ],
       "dependencies": []
     },
     "json:parse": {
@@ -23051,6 +23338,21 @@
       "examples": [],
       "dependencies": []
     },
+    "math:tan": {
+      "name": "math:tan",
+      "original_name": "math:tan",
+      "file": "math/tan.lsp",
+      "params": [
+        "x"
+      ],
+      "locals": [],
+      "description": "正切函数（AutoLISP 无全局 tan）。",
+      "returns": "实数",
+      "examples": [
+        "(math:tan 0.7853982) => 1.0"
+      ],
+      "dependencies": []
+    },
     "matrix:hadamard-product": {
       "name": "matrix:hadamard-product",
       "original_name": "matrix:hadamard-product",
@@ -23391,6 +23693,96 @@
       "examples": [],
       "dependencies": []
     },
+    "net:http-json": {
+      "name": "net:http-json",
+      "original_name": "net:http-json",
+      "file": "net/http-json.lsp",
+      "params": [
+        "method",
+        "uri",
+        "body"
+      ],
+      "locals": [
+        "resp",
+        "res"
+      ],
+      "description": "发送 HTTP 请求并解析 JSON 响应，失败返回 nil。",
+      "returns": "列表或 nil",
+      "examples": [
+        "(net:http-json \\\"GET\\\" \\\"https://atlisp.cn/api/health\\\" nil)"
+      ],
+      "dependencies": [
+        "json:*"
+      ]
+    },
+    "net:http-winhttp": {
+      "name": "net:http-winhttp",
+      "original_name": "net:http-winhttp",
+      "file": "net/http-request.lsp",
+      "params": [
+        "method",
+        "uri",
+        "body",
+        "content-type",
+        "headers",
+        "timeout"
+      ],
+      "locals": [
+        "req",
+        "result",
+        "status"
+      ],
+      "description": "用 WinHTTP COM 发送 HTTP 请求，成功返回响应文本，失败返回 nil。",
+      "returns": "字符串或 nil",
+      "examples": [
+        "(net:http-winhttp \\\"GET\\\" \\\"https://atlisp.cn\\\" nil nil nil 30)"
+      ],
+      "dependencies": []
+    },
+    "net:query-string": {
+      "name": "net:query-string",
+      "original_name": "net:query-string",
+      "file": "net/query-string.lsp",
+      "params": [
+        "params"
+      ],
+      "locals": [
+        "parts",
+        "p",
+        "k",
+        "v"
+      ],
+      "description": "把关联表参数编码为 URL 查询串（不含前导 ?）。",
+      "returns": "字符串",
+      "examples": [
+        "(net:query-string '((\\\"q\\\" . \\\"a b\\\") (\\\"n\\\" . 1))) => \\\"q=a+b&n=1\\\""
+      ],
+      "dependencies": [
+        "string:*"
+      ]
+    },
+    "net:url-encode": {
+      "name": "net:url-encode",
+      "original_name": "net:url-encode",
+      "file": "net/url-encode.lsp",
+      "params": [
+        "str"
+      ],
+      "locals": [
+        "hex",
+        "i",
+        "cp",
+        "bytes",
+        "buf",
+        "b"
+      ],
+      "description": "对字符串做 URL 百分号编码（按 UTF-8 字节编码，空格转为 +）。",
+      "returns": "字符串",
+      "examples": [
+        "(net:url-encode \\\"a b&c\\\") => \\\"a+b%26c\\\""
+      ],
+      "dependencies": []
+    },
     "p:consp": {
       "name": "p:consp",
       "original_name": "p:consp",
@@ -23681,20 +24073,20 @@
         "gap"
       ],
       "locals": [
-        "a",
-        "b",
-        "c",
-        "ca",
-        "cc",
-        "flag",
-        "l",
-        "l1",
-        "lst",
-        "n"
+        "half",
+        "boxes",
+        "clusters",
+        "newcl",
+        "box",
+        "cur",
+        "merged",
+        "c"
       ],
       "description": "对图元进行聚类分析，按片区求图元集的包围盒。",
-      "returns": "各图元群的包围盒(两点坐标), 组成的列表",
-      "examples": [],
+      "returns": "各图元群的包围盒(两点坐标)组成的列表，各包围盒按 gap/2 外扩且互不重叠",
+      "examples": [
+        "(pickset:cluster (ssget) 1000)"
+      ],
       "dependencies": []
     },
     "pickset:delsameent": {
