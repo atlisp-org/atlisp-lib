@@ -2,9 +2,9 @@
   "_meta": {
     "generated": "2026-12-26",
     "total_categories": 67,
-    "total_functions": 916,
-    "total_with_documentation": 728,
-    "total_without_documentation": 188,
+    "total_functions": 950,
+    "total_with_documentation": 760,
+    "total_without_documentation": 190,
     "description": "@lisp 函数库 - AI Agent 可读清单",
     "naming_convention": "category:function-name (e.g. m:gcd, entity:getdxf)",
     "dependency_syntax": "(require 'category:*) 或 (require '(cat1:* cat2:*))"
@@ -5057,7 +5057,7 @@
     },
     "func": {
       "description": "",
-      "count": 1,
+      "count": 6,
       "functions": [
         {
           "name": "func:calls",
@@ -5077,6 +5077,82 @@
           "examples": [
             "(func:calls \\\"test.lsp\\\")"
           ],
+          "dependencies": []
+        },
+        {
+          "name": "func:extract",
+          "original_name": "func:extract",
+          "file": "debug/func-analyze.lsp",
+          "params": [
+            "str"
+          ],
+          "locals": [
+            "i",
+            "n",
+            "ch",
+            "inq",
+            "res",
+            "word"
+          ],
+          "description": "从字符串提取函数名",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "func:symbol-p",
+          "original_name": "func:symbol-p",
+          "file": "debug/func-analyze.lsp",
+          "params": [
+            "s"
+          ],
+          "locals": [
+            "c"
+          ],
+          "description": "检查是否为有效的符号名",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "func:quoted-p",
+          "original_name": "func:quoted-p",
+          "file": "debug/func-analyze.lsp",
+          "params": [
+            "s"
+          ],
+          "locals": [],
+          "description": "检查是否是引用列表如 '(...)",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "func:print-calls",
+          "original_name": "func:print-calls",
+          "file": "debug/func-analyze.lsp",
+          "params": [
+            "filepath"
+          ],
+          "locals": [
+            "calls"
+          ],
+          "description": "打印函数调用分析结果",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "func:unique",
+          "original_name": "func:unique",
+          "file": "debug/func-analyze.lsp",
+          "params": [
+            "l"
+          ],
+          "locals": [],
+          "description": "列表去重",
+          "returns": "",
+          "examples": [],
           "dependencies": []
         }
       ]
@@ -5126,7 +5202,7 @@
     },
     "geometry": {
       "description": "",
-      "count": 18,
+      "count": 22,
       "functions": [
         {
           "name": "geometry:angle",
@@ -5253,6 +5329,94 @@
           "returns": "参数表 (m theta dx dy) 或 nil（点数不足/长度不等/重合点）",
           "examples": [
             "(geometry:four-param-solve '((0 0) (100 0)) '((1000 2000) (1000 2100)))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "geometry:four-param-apply",
+          "original_name": "geometry:four-param-apply",
+          "file": "geometry/four-param.lsp",
+          "params": [
+            "params",
+            "pt"
+          ],
+          "locals": [
+            "m",
+            "th",
+            "dx",
+            "dy",
+            "x",
+            "y",
+            "z"
+          ],
+          "description": "按四参数变换单个点，保留 Z 坐标。",
+          "returns": "三维点",
+          "examples": [
+            "(geometry:four-param-apply (list 1.0 0.0 10.0 20.0) '(5 6))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "geometry:four-param-inverse",
+          "original_name": "geometry:four-param-inverse",
+          "file": "geometry/four-param.lsp",
+          "params": [
+            "params"
+          ],
+          "locals": [
+            "m",
+            "th",
+            "dx",
+            "dy",
+            "mi",
+            "thi"
+          ],
+          "description": "求四参数逆变换，返回同格式参数表。",
+          "returns": "参数表 (m theta dx dy)",
+          "examples": [
+            "(geometry:four-param-inverse (list 2.0 (/ pi 6) 100.0 200.0))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "geometry:four-param-matrix",
+          "original_name": "geometry:four-param-matrix",
+          "file": "geometry/four-param.lsp",
+          "params": [
+            "params"
+          ],
+          "locals": [
+            "m",
+            "th",
+            "dx",
+            "dy",
+            "c",
+            "s"
+          ],
+          "description": "把四参数转成 4×4 变换矩阵，平移在第 4 列，可直接用于 vlax-tmatrix。",
+          "returns": "4×4 矩阵",
+          "examples": [
+            "(geometry:four-param-matrix (list 2.0 0.0 100.0 200.0))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "geometry:four-param-residual",
+          "original_name": "geometry:four-param-residual",
+          "file": "geometry/four-param.lsp",
+          "params": [
+            "params",
+            "src",
+            "dst"
+          ],
+          "locals": [
+            "maxd",
+            "d"
+          ],
+          "description": "计算所有公共点回代后的最大距离残差。",
+          "returns": "实数（无点对时返回 nil）",
+          "examples": [
+            "(geometry:four-param-residual params src dst)"
           ],
           "dependencies": []
         },
@@ -5692,7 +5856,7 @@
     },
     "json": {
       "description": "",
-      "count": 7,
+      "count": 19,
       "functions": [
         {
           "name": "json:decode-json-from-string",
@@ -5727,6 +5891,156 @@
           "dependencies": []
         },
         {
+          "name": "json:decode-hex",
+          "original_name": "json:decode-hex",
+          "file": "json/decode.lsp",
+          "params": [
+            "s"
+          ],
+          "locals": [
+            "i",
+            "c",
+            "d",
+            "v",
+            "ok"
+          ],
+          "description": "解析 4 位十六进制字符串为整数，非法返回 nil。",
+          "returns": "整数或 nil",
+          "examples": [
+            "(json:decode-hex \\\"4E2D\\\") => 20013"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "json:decode-string",
+          "original_name": "json:decode-string",
+          "file": "json/decode.lsp",
+          "params": [
+            "str",
+            "pos",
+            "len"
+          ],
+          "locals": [
+            "i",
+            "ch",
+            "esc",
+            "out",
+            "done",
+            "code",
+            "lo"
+          ],
+          "description": "解析 JSON 字符串（pos 指向起始引号），返回 (值 . 新位置)。",
+          "returns": "点对或 nil",
+          "examples": [
+            "(json:decode-string \\\"\\\\\\\"a\\\\\\\"\\\" 1 3)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "json:decode-number",
+          "original_name": "json:decode-number",
+          "file": "json/decode.lsp",
+          "params": [
+            "str",
+            "pos",
+            "len"
+          ],
+          "locals": [
+            "i",
+            "c",
+            "token"
+          ],
+          "description": "解析 JSON 数字，返回 (数值 . 新位置)。",
+          "returns": "点对或 nil",
+          "examples": [
+            "(json:decode-number \\\"123\\\" 1 3)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "json:decode-array",
+          "original_name": "json:decode-array",
+          "file": "json/decode.lsp",
+          "params": [
+            "str",
+            "pos",
+            "len"
+          ],
+          "locals": [
+            "i",
+            "items",
+            "res",
+            "go"
+          ],
+          "description": "解析 JSON 数组（pos 指向左方括号），返回 (列表 . 新位置)。",
+          "returns": "点对或 nil",
+          "examples": [
+            "(json:decode-array \\\"[1,2]\\\" 1 5)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "json:decode-object",
+          "original_name": "json:decode-object",
+          "file": "json/decode.lsp",
+          "params": [
+            "str",
+            "pos",
+            "len"
+          ],
+          "locals": [
+            "i",
+            "kres",
+            "vres",
+            "pairs",
+            "go"
+          ],
+          "description": "解析 JSON 对象（pos 指向左花括号），返回 (关联表 . 新位置)。",
+          "returns": "点对或 nil",
+          "examples": [
+            "(json:decode-object \\\"{\\\\\\\"a\\\\\\\":1}\\\" 1 7)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "json:decode-value",
+          "original_name": "json:decode-value",
+          "file": "json/decode.lsp",
+          "params": [
+            "str",
+            "pos",
+            "len"
+          ],
+          "locals": [
+            "ch",
+            "c"
+          ],
+          "description": "解析 JSON 值，返回 (值 . 新位置)。",
+          "returns": "点对或 nil",
+          "examples": [
+            "(json:decode-value \\\"true\\\" 1 4)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "json:decode",
+          "original_name": "json:decode",
+          "file": "json/decode.lsp",
+          "params": [
+            "str"
+          ],
+          "locals": [
+            "len",
+            "res"
+          ],
+          "description": "解析 JSON 字符串为 Lisp 数据（对象→关联表，数组→列表，true→T，false/null→nil）。",
+          "returns": "任意 Lisp 数据或 nil",
+          "examples": [
+            "(json:decode \\\"{\\\\\\\"a\\\\\\\":[1,2,true]}\\\")"
+          ],
+          "dependencies": []
+        },
+        {
           "name": "json:encode-from-alist",
           "original_name": "json:encode-from-alist",
           "file": "json/encode-from-alist.lsp",
@@ -5755,19 +6069,66 @@
           "dependencies": []
         },
         {
-          "name": "json:alist-p",
-          "original_name": "json:alist-p",
-          "file": "json/encode.lsp",
+          "name": "json:encode-key",
+          "original_name": "json:encode-key",
+          "file": "json/encode-key.lsp",
+          "params": [
+            "k"
+          ],
+          "locals": [],
+          "description": "将 JSON 对象键转换为字符串（字符串原样返回，符号取符号名，其他转字符串）。",
+          "returns": "字符串",
+          "examples": [
+            "(json:encode-key 'name) => \\\"name\\\""
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "json:encode-number",
+          "original_name": "json:encode-number",
+          "file": "json/encode-number.lsp",
+          "params": [
+            "n"
+          ],
+          "locals": [
+            "s"
+          ],
+          "description": "将数值编码为 JSON 数字字符串（整数无小数点，小数去掉尾随零与孤立小数点）。",
+          "returns": "字符串",
+          "examples": [
+            "(json:encode-number 1.5) => \\\"1.5\\\""
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "json:encode-value",
+          "original_name": "json:encode-value",
+          "file": "json/encode-value.lsp",
           "params": [
             "v"
           ],
-          "locals": [
-            "ok"
-          ],
-          "description": "判断列表是否为可编码为 JSON 对象的关联表（键为字符串或符号）。",
-          "returns": "T 或 nil",
+          "locals": [],
+          "description": "将 Lisp 值递归编码为 JSON 字符串（nil/T/数字/字符串/符号/关联表/列表）。",
+          "returns": "字符串",
           "examples": [
-            "(json:alist-p '((\\\"a\\\" . 1))) => T"
+            "(json:encode-value '((\\\"a\\\" . 1))) => \\\"{\\\\\\\"a\\\\\\\":1}\\\""
+          ],
+          "dependencies": [
+            "string:*"
+          ]
+        },
+        {
+          "name": "json:encode",
+          "original_name": "json:encode",
+          "file": "json/encode.lsp",
+          "params": [
+            "data"
+          ],
+          "locals": [],
+          "description": "将 Lisp 数据编码为 JSON 字符串。",
+          "returns": "字符串",
+          "examples": [
+            "(json:encode '((\\\"name\\\" . \\\"a\\\") (\\\"n\\\" . 1))) => \\\"{\\\\\\\"name\\\\\\\":\\\\\\\"a\\\\\\\",\\\\\\\"n\\\\\\\":1}\\\""
           ],
           "dependencies": [
             "string:*"
@@ -5790,6 +6151,43 @@
           "returns": "字符串",
           "examples": [
             "(json:hex4 20013) => \\\"4E2D\\\""
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "json:unicode-escape",
+          "original_name": "json:unicode-escape",
+          "file": "json/escape.lsp",
+          "params": [
+            "cp"
+          ],
+          "locals": [
+            "hi",
+            "lo"
+          ],
+          "description": "把 Unicode 码点转为 JSON 的 \\\\uXXXX 转义（超出 BMP 用 UTF-16 代理对）。",
+          "returns": "字符串",
+          "examples": [
+            "(json:unicode-escape 20013) => \\\"\\\\u4E2D\\\""
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "json:escape",
+          "original_name": "json:escape",
+          "file": "json/escape.lsp",
+          "params": [
+            "str"
+          ],
+          "locals": [
+            "res",
+            "i",
+            "cp"
+          ],
+          "description": "转义 JSON 字符串中的特殊字符（不含外层引号），非 ASCII 输出 \\\\uXXXX。",
+          "returns": "字符串",
+          "examples": [
+            "(json:escape \\\"a\\\\\\\"b\\\") => \\\"a\\\\\\\\\\\\\\\"b\\\""
           ],
           "dependencies": []
         },
@@ -5861,7 +6259,7 @@
           ],
           "locals": [
             "each",
-            "out"
+            "name"
           ],
           "description": "删除图层。参数支持名称，图元，vla-object以及它们的列表。删除前需清空图层中的图元。",
           "returns": "t or nil",
@@ -6871,16 +7269,16 @@
         },
         {
           "name": "list:dot->list",
-          "original_name": "LIST:DOT->LIST",
+          "original_name": "list:dot->list",
           "file": "list/dot2list.lsp",
           "params": [
-            "LST"
+            "lst"
           ],
           "locals": [],
-          "description": "dot list to common list",
-          "returns": "common list",
+          "description": "把点对表或一般表转换为一般列表。",
+          "returns": "列表",
           "examples": [
-            "(list:dot->list '(1 2 3 . 4))"
+            "(list:dot->list '(1 2 3 . 4)) => '(1 2 3 4)"
           ],
           "dependencies": []
         },
@@ -8772,7 +9170,7 @@
     },
     "net": {
       "description": "",
-      "count": 4,
+      "count": 8,
       "functions": [
         {
           "name": "net:http-json",
@@ -8817,6 +9215,80 @@
           "returns": "字符串或 nil",
           "examples": [
             "(net:http-winhttp \\\"GET\\\" \\\"https://atlisp.cn\\\" nil nil nil 30)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "net:read-file",
+          "original_name": "net:read-file",
+          "file": "net/http-request.lsp",
+          "params": [
+            "path"
+          ],
+          "locals": [
+            "fp",
+            "line",
+            "res"
+          ],
+          "description": "读取文本文件全部内容（保留换行），失败返回 nil。",
+          "returns": "字符串或 nil",
+          "examples": [
+            "(net:read-file \\\"C:/temp/a.txt\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "net:shell-quote",
+          "original_name": "net:shell-quote",
+          "file": "net/http-request.lsp",
+          "params": [
+            "str"
+          ],
+          "locals": [
+            "s",
+            "i",
+            "res",
+            "c"
+          ],
+          "description": "用双引号包裹 shell 参数并转义危险字符（供 curl 回退使用）。",
+          "returns": "字符串",
+          "examples": [
+            "(net:shell-quote \\\"a b\\\") => \\\"\\\\\\\"a b\\\\\\\"\\\""
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "net:http-curl",
+          "original_name": "net:http-curl",
+          "file": "net/http-request.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "net:http-request",
+          "original_name": "net:http-request",
+          "file": "net/http-request.lsp",
+          "params": [
+            "method",
+            "uri",
+            "body",
+            "content-type",
+            "headers",
+            "timeout"
+          ],
+          "locals": [
+            "resp",
+            "hdr-ok",
+            "h"
+          ],
+          "description": "发送 HTTP 请求，成功（2xx）返回响应文本，失败返回 nil。",
+          "returns": "字符串或 nil",
+          "examples": [
+            "(net:http-request \\\"GET\\\" \\\"https://atlisp.cn\\\" nil nil nil 30)"
           ],
           "dependencies": []
         },
@@ -11928,7 +12400,7 @@
     },
     "ui": {
       "description": "",
-      "count": 19,
+      "count": 28,
       "functions": [
         {
           "name": "ui:button-select",
@@ -12102,6 +12574,30 @@
           "dependencies": []
         },
         {
+          "name": "ui:files-in-dir",
+          "original_name": "ui:files-in-dir",
+          "file": "ui/files-in-dir.lsp",
+          "params": [
+            "dir",
+            "exts"
+          ],
+          "locals": [
+            "d",
+            "pats",
+            "res",
+            "seen",
+            "f",
+            "key",
+            "fkey"
+          ],
+          "description": "列出目录下指定扩展名的文件（完整路径，按文件名排序）。\ndir 不存在或不是目录返回 nil；exts 为分号分隔的扩展名（如 \\\"dwg;dwt;dws\\\"），\n\\\"*\\\" 表示全部。纯函数，不弹窗，便于 MCP 直接测试。",
+          "returns": "字符串列表或 nil",
+          "examples": [
+            "(ui:files-in-dir \\\"D:/lib\\\" \\\"dwg;dwt\\\")"
+          ],
+          "dependencies": []
+        },
+        {
           "name": "ui:getdist",
           "original_name": "ui:getdist",
           "file": "ui/getdist.lsp",
@@ -12236,6 +12732,137 @@
           "examples": [
             "(ui:select-files-fill \\\"box1\\\" '(\\\"a\\\" \\\"b\\\"))"
           ],
+          "dependencies": []
+        },
+        {
+          "name": "ui:select-files-idx",
+          "original_name": "ui:select-files-idx",
+          "file": "ui/select-files.lsp",
+          "params": [
+            "s"
+          ],
+          "locals": [
+            "v"
+          ],
+          "description": "把 DCL 返回的 \\\"0 2\\\" 转成整数表。",
+          "returns": "整数表",
+          "examples": [
+            "(ui:select-files-idx \\\"0 2\\\") => (0 2)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "ui:select-files-swap",
+          "original_name": "ui:select-files-swap",
+          "file": "ui/select-files.lsp",
+          "params": [
+            "lst",
+            "i",
+            "j"
+          ],
+          "locals": [
+            "res",
+            "k",
+            "x"
+          ],
+          "description": "返回交换第 i、j 项后的新表。",
+          "returns": "list",
+          "examples": [
+            "(ui:select-files-swap '(\\\"a\\\" \\\"b\\\") 0 1) => (\\\"b\\\" \\\"a\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "ui:select-files-browse",
+          "original_name": "ui:select-files-browse",
+          "file": "ui/select-files.lsp",
+          "params": [
+            "dir"
+          ],
+          "locals": [
+            "app",
+            "shl",
+            "hwd",
+            "fld",
+            "slf",
+            "pth"
+          ],
+          "description": "选择文件夹；COM 不可用返回原 dir。",
+          "returns": "目录字符串",
+          "examples": [
+            "(ui:select-files-browse \\\"D:/\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "ui:select-files-add",
+          "original_name": "ui:select-files-add",
+          "file": "ui/select-files.lsp",
+          "params": [],
+          "locals": [],
+          "description": "把 box1 中选中的文件加入已选列表（去重）。",
+          "returns": "nil",
+          "examples": [
+            "(ui:select-files-add)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "ui:select-files-del",
+          "original_name": "ui:select-files-del",
+          "file": "ui/select-files.lsp",
+          "params": [],
+          "locals": [
+            "ui-idxs",
+            "ui-res",
+            "ui-i"
+          ],
+          "description": "从已选列表移除 box2 中选中的项。",
+          "returns": "nil",
+          "examples": [
+            "(ui:select-files-del)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "ui:select-files-move",
+          "original_name": "ui:select-files-move",
+          "file": "ui/select-files.lsp",
+          "params": [
+            "delta"
+          ],
+          "locals": [
+            "idxs"
+          ],
+          "description": "把 box2 中选中的项上移（delta=-1）或下移（delta=1）。",
+          "returns": "nil",
+          "examples": [
+            "(ui:select-files-move -1)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "ui:select-files-refresh",
+          "original_name": "ui:select-files-refresh",
+          "file": "ui/select-files.lsp",
+          "params": [],
+          "locals": [],
+          "description": "按当前 ui-dir / ui-ext 重新扫描 box1。",
+          "returns": "nil",
+          "examples": [
+            "(ui:select-files-refresh)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "ui:select-files",
+          "original_name": "ui:select-files",
+          "file": "ui/select-files.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
           "dependencies": []
         },
         {
@@ -20145,6 +20772,82 @@
       ],
       "dependencies": []
     },
+    "func:extract": {
+      "name": "func:extract",
+      "original_name": "func:extract",
+      "file": "debug/func-analyze.lsp",
+      "params": [
+        "str"
+      ],
+      "locals": [
+        "i",
+        "n",
+        "ch",
+        "inq",
+        "res",
+        "word"
+      ],
+      "description": "从字符串提取函数名",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "func:print-calls": {
+      "name": "func:print-calls",
+      "original_name": "func:print-calls",
+      "file": "debug/func-analyze.lsp",
+      "params": [
+        "filepath"
+      ],
+      "locals": [
+        "calls"
+      ],
+      "description": "打印函数调用分析结果",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "func:quoted-p": {
+      "name": "func:quoted-p",
+      "original_name": "func:quoted-p",
+      "file": "debug/func-analyze.lsp",
+      "params": [
+        "s"
+      ],
+      "locals": [],
+      "description": "检查是否是引用列表如 '(...)",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "func:symbol-p": {
+      "name": "func:symbol-p",
+      "original_name": "func:symbol-p",
+      "file": "debug/func-analyze.lsp",
+      "params": [
+        "s"
+      ],
+      "locals": [
+        "c"
+      ],
+      "description": "检查是否为有效的符号名",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "func:unique": {
+      "name": "func:unique",
+      "original_name": "func:unique",
+      "file": "debug/func-analyze.lsp",
+      "params": [
+        "l"
+      ],
+      "locals": [],
+      "description": "列表去重",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
     "g:dot-product": {
       "name": "g:dot-product",
       "original_name": "g:dot-product",
@@ -20280,6 +20983,94 @@
       "returns": "number",
       "examples": [
         "(geometry:dist-pt-line '(0 0 0)\n'((1 0 0)(0 1 0)))"
+      ],
+      "dependencies": []
+    },
+    "geometry:four-param-apply": {
+      "name": "geometry:four-param-apply",
+      "original_name": "geometry:four-param-apply",
+      "file": "geometry/four-param.lsp",
+      "params": [
+        "params",
+        "pt"
+      ],
+      "locals": [
+        "m",
+        "th",
+        "dx",
+        "dy",
+        "x",
+        "y",
+        "z"
+      ],
+      "description": "按四参数变换单个点，保留 Z 坐标。",
+      "returns": "三维点",
+      "examples": [
+        "(geometry:four-param-apply (list 1.0 0.0 10.0 20.0) '(5 6))"
+      ],
+      "dependencies": []
+    },
+    "geometry:four-param-inverse": {
+      "name": "geometry:four-param-inverse",
+      "original_name": "geometry:four-param-inverse",
+      "file": "geometry/four-param.lsp",
+      "params": [
+        "params"
+      ],
+      "locals": [
+        "m",
+        "th",
+        "dx",
+        "dy",
+        "mi",
+        "thi"
+      ],
+      "description": "求四参数逆变换，返回同格式参数表。",
+      "returns": "参数表 (m theta dx dy)",
+      "examples": [
+        "(geometry:four-param-inverse (list 2.0 (/ pi 6) 100.0 200.0))"
+      ],
+      "dependencies": []
+    },
+    "geometry:four-param-matrix": {
+      "name": "geometry:four-param-matrix",
+      "original_name": "geometry:four-param-matrix",
+      "file": "geometry/four-param.lsp",
+      "params": [
+        "params"
+      ],
+      "locals": [
+        "m",
+        "th",
+        "dx",
+        "dy",
+        "c",
+        "s"
+      ],
+      "description": "把四参数转成 4×4 变换矩阵，平移在第 4 列，可直接用于 vlax-tmatrix。",
+      "returns": "4×4 矩阵",
+      "examples": [
+        "(geometry:four-param-matrix (list 2.0 0.0 100.0 200.0))"
+      ],
+      "dependencies": []
+    },
+    "geometry:four-param-residual": {
+      "name": "geometry:four-param-residual",
+      "original_name": "geometry:four-param-residual",
+      "file": "geometry/four-param.lsp",
+      "params": [
+        "params",
+        "src",
+        "dst"
+      ],
+      "locals": [
+        "maxd",
+        "d"
+      ],
+      "description": "计算所有公共点回代后的最大距离残差。",
+      "returns": "实数（无点对时返回 nil）",
+      "examples": [
+        "(geometry:four-param-residual params src dst)"
       ],
       "dependencies": []
     },
@@ -20718,24 +21509,66 @@
       "examples": [],
       "dependencies": []
     },
-    "json:alist-p": {
-      "name": "json:alist-p",
-      "original_name": "json:alist-p",
-      "file": "json/encode.lsp",
+    "json:decode": {
+      "name": "json:decode",
+      "original_name": "json:decode",
+      "file": "json/decode.lsp",
       "params": [
-        "v"
+        "str"
       ],
       "locals": [
+        "len",
+        "res"
+      ],
+      "description": "解析 JSON 字符串为 Lisp 数据（对象→关联表，数组→列表，true→T，false/null→nil）。",
+      "returns": "任意 Lisp 数据或 nil",
+      "examples": [
+        "(json:decode \\\"{\\\\\\\"a\\\\\\\":[1,2,true]}\\\")"
+      ],
+      "dependencies": []
+    },
+    "json:decode-array": {
+      "name": "json:decode-array",
+      "original_name": "json:decode-array",
+      "file": "json/decode.lsp",
+      "params": [
+        "str",
+        "pos",
+        "len"
+      ],
+      "locals": [
+        "i",
+        "items",
+        "res",
+        "go"
+      ],
+      "description": "解析 JSON 数组（pos 指向左方括号），返回 (列表 . 新位置)。",
+      "returns": "点对或 nil",
+      "examples": [
+        "(json:decode-array \\\"[1,2]\\\" 1 5)"
+      ],
+      "dependencies": []
+    },
+    "json:decode-hex": {
+      "name": "json:decode-hex",
+      "original_name": "json:decode-hex",
+      "file": "json/decode.lsp",
+      "params": [
+        "s"
+      ],
+      "locals": [
+        "i",
+        "c",
+        "d",
+        "v",
         "ok"
       ],
-      "description": "判断列表是否为可编码为 JSON 对象的关联表（键为字符串或符号）。",
-      "returns": "T 或 nil",
+      "description": "解析 4 位十六进制字符串为整数，非法返回 nil。",
+      "returns": "整数或 nil",
       "examples": [
-        "(json:alist-p '((\\\"a\\\" . 1))) => T"
+        "(json:decode-hex \\\"4E2D\\\") => 20013"
       ],
-      "dependencies": [
-        "string:*"
-      ]
+      "dependencies": []
     },
     "json:decode-json-from-string": {
       "name": "json:decode-json-from-string",
@@ -20748,6 +21581,95 @@
       "description": "将json字符串解码成list",
       "returns": "list",
       "examples": [],
+      "dependencies": []
+    },
+    "json:decode-number": {
+      "name": "json:decode-number",
+      "original_name": "json:decode-number",
+      "file": "json/decode.lsp",
+      "params": [
+        "str",
+        "pos",
+        "len"
+      ],
+      "locals": [
+        "i",
+        "c",
+        "token"
+      ],
+      "description": "解析 JSON 数字，返回 (数值 . 新位置)。",
+      "returns": "点对或 nil",
+      "examples": [
+        "(json:decode-number \\\"123\\\" 1 3)"
+      ],
+      "dependencies": []
+    },
+    "json:decode-object": {
+      "name": "json:decode-object",
+      "original_name": "json:decode-object",
+      "file": "json/decode.lsp",
+      "params": [
+        "str",
+        "pos",
+        "len"
+      ],
+      "locals": [
+        "i",
+        "kres",
+        "vres",
+        "pairs",
+        "go"
+      ],
+      "description": "解析 JSON 对象（pos 指向左花括号），返回 (关联表 . 新位置)。",
+      "returns": "点对或 nil",
+      "examples": [
+        "(json:decode-object \\\"{\\\\\\\"a\\\\\\\":1}\\\" 1 7)"
+      ],
+      "dependencies": []
+    },
+    "json:decode-string": {
+      "name": "json:decode-string",
+      "original_name": "json:decode-string",
+      "file": "json/decode.lsp",
+      "params": [
+        "str",
+        "pos",
+        "len"
+      ],
+      "locals": [
+        "i",
+        "ch",
+        "esc",
+        "out",
+        "done",
+        "code",
+        "lo"
+      ],
+      "description": "解析 JSON 字符串（pos 指向起始引号），返回 (值 . 新位置)。",
+      "returns": "点对或 nil",
+      "examples": [
+        "(json:decode-string \\\"\\\\\\\"a\\\\\\\"\\\" 1 3)"
+      ],
+      "dependencies": []
+    },
+    "json:decode-value": {
+      "name": "json:decode-value",
+      "original_name": "json:decode-value",
+      "file": "json/decode.lsp",
+      "params": [
+        "str",
+        "pos",
+        "len"
+      ],
+      "locals": [
+        "ch",
+        "c"
+      ],
+      "description": "解析 JSON 值，返回 (值 . 新位置)。",
+      "returns": "点对或 nil",
+      "examples": [
+        "(json:decode-value \\\"true\\\" 1 4)"
+      ],
       "dependencies": []
     },
     "json:decode-ws": {
@@ -20768,6 +21690,23 @@
         "(json:decode-ws \\\" 1\\\" 1 2) => 2"
       ],
       "dependencies": []
+    },
+    "json:encode": {
+      "name": "json:encode",
+      "original_name": "json:encode",
+      "file": "json/encode.lsp",
+      "params": [
+        "data"
+      ],
+      "locals": [],
+      "description": "将 Lisp 数据编码为 JSON 字符串。",
+      "returns": "字符串",
+      "examples": [
+        "(json:encode '((\\\"name\\\" . \\\"a\\\") (\\\"n\\\" . 1))) => \\\"{\\\\\\\"name\\\\\\\":\\\\\\\"a\\\\\\\",\\\\\\\"n\\\\\\\":1}\\\""
+      ],
+      "dependencies": [
+        "string:*"
+      ]
     },
     "json:encode-from-alist": {
       "name": "json:encode-from-alist",
@@ -20795,6 +21734,74 @@
       "description": "将属性表（点对表组成的列表）编码为json字符串",
       "returns": "String",
       "examples": [],
+      "dependencies": []
+    },
+    "json:encode-key": {
+      "name": "json:encode-key",
+      "original_name": "json:encode-key",
+      "file": "json/encode-key.lsp",
+      "params": [
+        "k"
+      ],
+      "locals": [],
+      "description": "将 JSON 对象键转换为字符串（字符串原样返回，符号取符号名，其他转字符串）。",
+      "returns": "字符串",
+      "examples": [
+        "(json:encode-key 'name) => \\\"name\\\""
+      ],
+      "dependencies": []
+    },
+    "json:encode-number": {
+      "name": "json:encode-number",
+      "original_name": "json:encode-number",
+      "file": "json/encode-number.lsp",
+      "params": [
+        "n"
+      ],
+      "locals": [
+        "s"
+      ],
+      "description": "将数值编码为 JSON 数字字符串（整数无小数点，小数去掉尾随零与孤立小数点）。",
+      "returns": "字符串",
+      "examples": [
+        "(json:encode-number 1.5) => \\\"1.5\\\""
+      ],
+      "dependencies": []
+    },
+    "json:encode-value": {
+      "name": "json:encode-value",
+      "original_name": "json:encode-value",
+      "file": "json/encode-value.lsp",
+      "params": [
+        "v"
+      ],
+      "locals": [],
+      "description": "将 Lisp 值递归编码为 JSON 字符串（nil/T/数字/字符串/符号/关联表/列表）。",
+      "returns": "字符串",
+      "examples": [
+        "(json:encode-value '((\\\"a\\\" . 1))) => \\\"{\\\\\\\"a\\\\\\\":1}\\\""
+      ],
+      "dependencies": [
+        "string:*"
+      ]
+    },
+    "json:escape": {
+      "name": "json:escape",
+      "original_name": "json:escape",
+      "file": "json/escape.lsp",
+      "params": [
+        "str"
+      ],
+      "locals": [
+        "res",
+        "i",
+        "cp"
+      ],
+      "description": "转义 JSON 字符串中的特殊字符（不含外层引号），非 ASCII 输出 \\\\uXXXX。",
+      "returns": "字符串",
+      "examples": [
+        "(json:escape \\\"a\\\\\\\"b\\\") => \\\"a\\\\\\\\\\\\\\\"b\\\""
+      ],
       "dependencies": []
     },
     "json:hex4": {
@@ -20839,6 +21846,24 @@
       "examples": [],
       "dependencies": []
     },
+    "json:unicode-escape": {
+      "name": "json:unicode-escape",
+      "original_name": "json:unicode-escape",
+      "file": "json/escape.lsp",
+      "params": [
+        "cp"
+      ],
+      "locals": [
+        "hi",
+        "lo"
+      ],
+      "description": "把 Unicode 码点转为 JSON 的 \\\\uXXXX 转义（超出 BMP 用 UTF-16 代理对）。",
+      "returns": "字符串",
+      "examples": [
+        "(json:unicode-escape 20013) => \\\"\\\\u4E2D\\\""
+      ],
+      "dependencies": []
+    },
     "layer:activelayer": {
       "name": "layer:activelayer",
       "original_name": "layer:activelayer",
@@ -20879,7 +21904,7 @@
       ],
       "locals": [
         "each",
-        "out"
+        "name"
       ],
       "description": "删除图层。参数支持名称，图元，vla-object以及它们的列表。删除前需清空图层中的图元。",
       "returns": "t or nil",
@@ -21865,16 +22890,16 @@
     },
     "list:dot->list": {
       "name": "list:dot->list",
-      "original_name": "LIST:DOT->LIST",
+      "original_name": "list:dot->list",
       "file": "list/dot2list.lsp",
       "params": [
-        "LST"
+        "lst"
       ],
       "locals": [],
-      "description": "dot list to common list",
-      "returns": "common list",
+      "description": "把点对表或一般表转换为一般列表。",
+      "returns": "列表",
       "examples": [
-        "(list:dot->list '(1 2 3 . 4))"
+        "(list:dot->list '(1 2 3 . 4)) => '(1 2 3 4)"
       ],
       "dependencies": []
     },
@@ -23738,6 +24763,17 @@
       "examples": [],
       "dependencies": []
     },
+    "net:http-curl": {
+      "name": "net:http-curl",
+      "original_name": "net:http-curl",
+      "file": "net/http-request.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
     "net:http-json": {
       "name": "net:http-json",
       "original_name": "net:http-json",
@@ -23759,6 +24795,30 @@
       "dependencies": [
         "json:*"
       ]
+    },
+    "net:http-request": {
+      "name": "net:http-request",
+      "original_name": "net:http-request",
+      "file": "net/http-request.lsp",
+      "params": [
+        "method",
+        "uri",
+        "body",
+        "content-type",
+        "headers",
+        "timeout"
+      ],
+      "locals": [
+        "resp",
+        "hdr-ok",
+        "h"
+      ],
+      "description": "发送 HTTP 请求，成功（2xx）返回响应文本，失败返回 nil。",
+      "returns": "字符串或 nil",
+      "examples": [
+        "(net:http-request \\\"GET\\\" \\\"https://atlisp.cn\\\" nil nil nil 30)"
+      ],
+      "dependencies": []
     },
     "net:http-winhttp": {
       "name": "net:http-winhttp",
@@ -23805,6 +24865,45 @@
       "dependencies": [
         "string:*"
       ]
+    },
+    "net:read-file": {
+      "name": "net:read-file",
+      "original_name": "net:read-file",
+      "file": "net/http-request.lsp",
+      "params": [
+        "path"
+      ],
+      "locals": [
+        "fp",
+        "line",
+        "res"
+      ],
+      "description": "读取文本文件全部内容（保留换行），失败返回 nil。",
+      "returns": "字符串或 nil",
+      "examples": [
+        "(net:read-file \\\"C:/temp/a.txt\\\")"
+      ],
+      "dependencies": []
+    },
+    "net:shell-quote": {
+      "name": "net:shell-quote",
+      "original_name": "net:shell-quote",
+      "file": "net/http-request.lsp",
+      "params": [
+        "str"
+      ],
+      "locals": [
+        "s",
+        "i",
+        "res",
+        "c"
+      ],
+      "description": "用双引号包裹 shell 参数并转义危险字符（供 curl 回退使用）。",
+      "returns": "字符串",
+      "examples": [
+        "(net:shell-quote \\\"a b\\\") => \\\"\\\\\\\"a b\\\\\\\"\\\""
+      ],
+      "dependencies": []
     },
     "net:url-encode": {
       "name": "net:url-encode",
@@ -26945,6 +28044,30 @@
       ],
       "dependencies": []
     },
+    "ui:files-in-dir": {
+      "name": "ui:files-in-dir",
+      "original_name": "ui:files-in-dir",
+      "file": "ui/files-in-dir.lsp",
+      "params": [
+        "dir",
+        "exts"
+      ],
+      "locals": [
+        "d",
+        "pats",
+        "res",
+        "seen",
+        "f",
+        "key",
+        "fkey"
+      ],
+      "description": "列出目录下指定扩展名的文件（完整路径，按文件名排序）。\ndir 不存在或不是目录返回 nil；exts 为分号分隔的扩展名（如 \\\"dwg;dwt;dws\\\"），\n\\\"*\\\" 表示全部。纯函数，不弹窗，便于 MCP 直接测试。",
+      "returns": "字符串列表或 nil",
+      "examples": [
+        "(ui:files-in-dir \\\"D:/lib\\\" \\\"dwg;dwt\\\")"
+      ],
+      "dependencies": []
+    },
     "ui:getdist": {
       "name": "ui:getdist",
       "original_name": "ui:getdist",
@@ -27088,6 +28211,69 @@
       ],
       "dependencies": []
     },
+    "ui:select-files": {
+      "name": "ui:select-files",
+      "original_name": "ui:select-files",
+      "file": "ui/select-files.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "ui:select-files-add": {
+      "name": "ui:select-files-add",
+      "original_name": "ui:select-files-add",
+      "file": "ui/select-files.lsp",
+      "params": [],
+      "locals": [],
+      "description": "把 box1 中选中的文件加入已选列表（去重）。",
+      "returns": "nil",
+      "examples": [
+        "(ui:select-files-add)"
+      ],
+      "dependencies": []
+    },
+    "ui:select-files-browse": {
+      "name": "ui:select-files-browse",
+      "original_name": "ui:select-files-browse",
+      "file": "ui/select-files.lsp",
+      "params": [
+        "dir"
+      ],
+      "locals": [
+        "app",
+        "shl",
+        "hwd",
+        "fld",
+        "slf",
+        "pth"
+      ],
+      "description": "选择文件夹；COM 不可用返回原 dir。",
+      "returns": "目录字符串",
+      "examples": [
+        "(ui:select-files-browse \\\"D:/\\\")"
+      ],
+      "dependencies": []
+    },
+    "ui:select-files-del": {
+      "name": "ui:select-files-del",
+      "original_name": "ui:select-files-del",
+      "file": "ui/select-files.lsp",
+      "params": [],
+      "locals": [
+        "ui-idxs",
+        "ui-res",
+        "ui-i"
+      ],
+      "description": "从已选列表移除 box2 中选中的项。",
+      "returns": "nil",
+      "examples": [
+        "(ui:select-files-del)"
+      ],
+      "dependencies": []
+    },
     "ui:select-files-fill": {
       "name": "ui:select-files-fill",
       "original_name": "ui:select-files-fill",
@@ -27103,6 +28289,74 @@
       "returns": "nil",
       "examples": [
         "(ui:select-files-fill \\\"box1\\\" '(\\\"a\\\" \\\"b\\\"))"
+      ],
+      "dependencies": []
+    },
+    "ui:select-files-idx": {
+      "name": "ui:select-files-idx",
+      "original_name": "ui:select-files-idx",
+      "file": "ui/select-files.lsp",
+      "params": [
+        "s"
+      ],
+      "locals": [
+        "v"
+      ],
+      "description": "把 DCL 返回的 \\\"0 2\\\" 转成整数表。",
+      "returns": "整数表",
+      "examples": [
+        "(ui:select-files-idx \\\"0 2\\\") => (0 2)"
+      ],
+      "dependencies": []
+    },
+    "ui:select-files-move": {
+      "name": "ui:select-files-move",
+      "original_name": "ui:select-files-move",
+      "file": "ui/select-files.lsp",
+      "params": [
+        "delta"
+      ],
+      "locals": [
+        "idxs"
+      ],
+      "description": "把 box2 中选中的项上移（delta=-1）或下移（delta=1）。",
+      "returns": "nil",
+      "examples": [
+        "(ui:select-files-move -1)"
+      ],
+      "dependencies": []
+    },
+    "ui:select-files-refresh": {
+      "name": "ui:select-files-refresh",
+      "original_name": "ui:select-files-refresh",
+      "file": "ui/select-files.lsp",
+      "params": [],
+      "locals": [],
+      "description": "按当前 ui-dir / ui-ext 重新扫描 box1。",
+      "returns": "nil",
+      "examples": [
+        "(ui:select-files-refresh)"
+      ],
+      "dependencies": []
+    },
+    "ui:select-files-swap": {
+      "name": "ui:select-files-swap",
+      "original_name": "ui:select-files-swap",
+      "file": "ui/select-files.lsp",
+      "params": [
+        "lst",
+        "i",
+        "j"
+      ],
+      "locals": [
+        "res",
+        "k",
+        "x"
+      ],
+      "description": "返回交换第 i、j 项后的新表。",
+      "returns": "list",
+      "examples": [
+        "(ui:select-files-swap '(\\\"a\\\" \\\"b\\\") 0 1) => (\\\"b\\\" \\\"a\\\")"
       ],
       "dependencies": []
     },
