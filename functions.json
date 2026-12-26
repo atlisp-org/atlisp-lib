@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "generated": "2026-12-21",
+    "generated": "2026-12-26",
     "total_categories": 67,
-    "total_functions": 914,
-    "total_with_documentation": 727,
-    "total_without_documentation": 187,
+    "total_functions": 916,
+    "total_with_documentation": 728,
+    "total_without_documentation": 188,
     "description": "@lisp 函数库 - AI Agent 可读清单",
     "naming_convention": "category:function-name (e.g. m:gcd, entity:getdxf)",
     "dependency_syntax": "(require 'category:*) 或 (require '(cat1:* cat2:*))"
@@ -4463,7 +4463,7 @@
     },
     "file": {
       "description": "",
-      "count": 6,
+      "count": 7,
       "functions": [
         {
           "name": "file:list-to-stream",
@@ -4554,6 +4554,19 @@
           "returns": "",
           "examples": [],
           "dependencies": []
+        },
+        {
+          "name": "file:search",
+          "original_name": "file:search",
+          "file": "file/search.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": [
+            "string:*"
+          ]
         },
         {
           "name": "file:subst-all",
@@ -9165,11 +9178,10 @@
             "newcl",
             "box",
             "cur",
-            "merged",
-            "c"
+            "merged"
           ],
           "description": "对图元进行聚类分析，按片区求图元集的包围盒。",
-          "returns": "各图元群的包围盒(两点坐标)组成的列表，各包围盒按 gap/2 外扩且互不重叠",
+          "returns": "各图元群的包围盒(两点坐标)组成的列表，各包围盒按 gap/2 外扩且互不重叠，按左下角排序",
           "examples": [
             "(pickset:cluster (ssget) 1000)"
           ],
@@ -11179,7 +11191,7 @@
     },
     "system": {
       "description": "",
-      "count": 11,
+      "count": 12,
       "functions": [
         {
           "name": "system:dir",
@@ -11234,6 +11246,26 @@
           "description": "获取本机登录过的QQ号",
           "returns": "list",
           "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "system:open-file",
+          "original_name": "system:open-file",
+          "file": "system/open-file.lsp",
+          "params": [
+            "path"
+          ],
+          "locals": [
+            "pf",
+            "win",
+            "ext",
+            "cad"
+          ],
+          "description": "按文件类型打开文件：DWG/DXF 优先用 acad.exe，其他用资源管理器。\npath: 文件完整路径；返回 T 或 nil，不弹窗。",
+          "returns": "T 或 nil",
+          "examples": [
+            "(system:open-file \\\"D:/dwg/a.dwg\\\")"
+          ],
           "dependencies": []
         },
         {
@@ -19607,6 +19639,19 @@
       "examples": [],
       "dependencies": []
     },
+    "file:search": {
+      "name": "file:search",
+      "original_name": "file:search",
+      "file": "file/search.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": [
+        "string:*"
+      ]
+    },
     "file:subst-all": {
       "name": "file:subst-all",
       "original_name": "file:subst-all",
@@ -24079,11 +24124,10 @@
         "newcl",
         "box",
         "cur",
-        "merged",
-        "c"
+        "merged"
       ],
       "description": "对图元进行聚类分析，按片区求图元集的包围盒。",
-      "returns": "各图元群的包围盒(两点坐标)组成的列表，各包围盒按 gap/2 外扩且互不重叠",
+      "returns": "各图元群的包围盒(两点坐标)组成的列表，各包围盒按 gap/2 外扩且互不重叠，按左下角排序",
       "examples": [
         "(pickset:cluster (ssget) 1000)"
       ],
@@ -26082,6 +26126,26 @@
       "description": "获取本机登录过的QQ号",
       "returns": "list",
       "examples": [],
+      "dependencies": []
+    },
+    "system:open-file": {
+      "name": "system:open-file",
+      "original_name": "system:open-file",
+      "file": "system/open-file.lsp",
+      "params": [
+        "path"
+      ],
+      "locals": [
+        "pf",
+        "win",
+        "ext",
+        "cad"
+      ],
+      "description": "按文件类型打开文件：DWG/DXF 优先用 acad.exe，其他用资源管理器。\npath: 文件完整路径；返回 T 或 nil，不弹窗。",
+      "returns": "T 或 nil",
+      "examples": [
+        "(system:open-file \\\"D:/dwg/a.dwg\\\")"
+      ],
       "dependencies": []
     },
     "system:platform": {
