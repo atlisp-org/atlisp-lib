@@ -2743,13 +2743,14 @@
             "i"
           ],
           "locals": [
-            "getdxf",
-            "result"
+            "dxf",
+            "res",
+            "vals"
           ],
-          "description": "获取图元的组码值\\n参数:\\nent:图元名或vla对象名\\ni:组码或组码表",
+          "description": "获取图元的组码值。\\n参数:\\nent:图元名或vla对象名\\ni:组码或组码表",
           "returns": "组码值或列表",
           "examples": [
-            "(entity:getdxf (car (entsel))\n10)"
+            "(entity:getdxf (car (entsel)) 10)"
           ],
           "dependencies": []
         },
@@ -4135,11 +4136,14 @@
             "saveyn"
           ],
           "locals": [
-            "exlobj"
+            "exlobj",
+            "n"
           ],
           "description": "退出所有打开的excel文件\\n参数:SaveYN:是否保存",
-          "returns": "",
-          "examples": [],
+          "returns": "t or nil",
+          "examples": [
+            "(excel:quit-all nil)"
+          ],
           "dependencies": []
         },
         {
@@ -6258,8 +6262,7 @@
             "layers"
           ],
           "locals": [
-            "each",
-            "name"
+            "each"
           ],
           "description": "删除图层。参数支持名称，图元，vla-object以及它们的列表。删除前需清空图层中的图元。",
           "returns": "t or nil",
@@ -18484,13 +18487,14 @@
         "i"
       ],
       "locals": [
-        "getdxf",
-        "result"
+        "dxf",
+        "res",
+        "vals"
       ],
-      "description": "获取图元的组码值\\n参数:\\nent:图元名或vla对象名\\ni:组码或组码表",
+      "description": "获取图元的组码值。\\n参数:\\nent:图元名或vla对象名\\ni:组码或组码表",
       "returns": "组码值或列表",
       "examples": [
-        "(entity:getdxf (car (entsel))\n10)"
+        "(entity:getdxf (car (entsel)) 10)"
       ],
       "dependencies": []
     },
@@ -19872,11 +19876,14 @@
         "saveyn"
       ],
       "locals": [
-        "exlobj"
+        "exlobj",
+        "n"
       ],
       "description": "退出所有打开的excel文件\\n参数:SaveYN:是否保存",
-      "returns": "",
-      "examples": [],
+      "returns": "t or nil",
+      "examples": [
+        "(excel:quit-all nil)"
+      ],
       "dependencies": []
     },
     "excel:range-mergep": {
@@ -21903,8 +21910,7 @@
         "layers"
       ],
       "locals": [
-        "each",
-        "name"
+        "each"
       ],
       "description": "删除图层。参数支持名称，图元，vla-object以及它们的列表。删除前需清空图层中的图元。",
       "returns": "t or nil",
