@@ -5,29 +5,91 @@ import os
 import json
 import re
 import datetime
+import subprocess
 from collections import OrderedDict
 
-SRC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
+ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+SRC_DIR = os.path.join(ROOT_DIR, "src")
+
+
+def _top_level_defun_lines(lines):
+    """Return 0-based line indexes of top-level (defun / defun-q forms.
+
+    Tracks string literals, ; comments and paren depth so nested defuns
+    (e.g. (defun enc-key ...) inside json:encode) are not exposed as public
+    APIs; only defuns at depth 0 are collected.
+    """
+    content = "\n".join(lines)
+    out = []
+    depth = 0
+    line = 0
+    in_str = False
+    escape = False
+    i = 0
+    n = len(content)
+    while i < n:
+        c = content[i]
+        if in_str:
+            if escape:
+                escape = False
+            elif c == "\\":
+                escape = True
+            elif c == '"':
+                in_str = False
+            elif c == "\n":
+                line += 1
+            i += 1
+            continue
+        if c == ";":
+            j = content.find("\n", i)
+            if j < 0:
+                break
+            line += 1
+            i = j + 1
+            continue
+        if c == '"':
+            in_str = True
+            i += 1
+            continue
+        if c == "(":
+            if depth == 0:
+                snippet = content[i:i + 200]
+                if re.match(r"\(\s*defun(?:-q)?\s+[\w-]+:[^\s\"(]+", snippet, re.I):
+                    out.append(line)
+            depth += 1
+        elif c == ")":
+            if depth > 0:
+                depth -= 1
+        elif c == "\n":
+            line += 1
+        i += 1
+    return out
+
+
+def _extract_dependencies(lines):
+    require_re = re.compile(r"""\(require\s+(?:\(quote\s+)?[']?([^)]+)\)""")
+    deps = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith(";") or stripped.startswith('"'):
+            continue
+        rm = require_re.search(stripped)
+        if rm:
+            dep_raw = rm.group(1).strip()
+            if dep_raw.startswith("("):
+                dep_raw = dep_raw[1:].strip()
+            deps.append(dep_raw)
+    return deps
 
 
 def parse_func_file(filepath):
-    """Parse a single .lsp file and extract function metadata."""
+    """Parse all top-level namespaced defuns in a .lsp file."""
     with open(filepath, "r", encoding="utf-8", errors="replace") as f:
         content = f.read()
     lines = content.split("\n")
-
-    result = {
-        "file": os.path.relpath(filepath, SRC_DIR),
-        "function": None,
-        "category": None,
-        "original_name": None,
-        "params": [],
-        "locals": [],
-        "description": "",
-        "returns": "",
-        "examples": [],
-        "dependencies": [],
-    }
+    relpath = os.path.relpath(filepath, SRC_DIR)
+    deps = _extract_dependencies(lines)
+    results = []
 
     # Pattern for defun: (defun or defun-q, case-insensitive
     # Function name can contain ->, +, ^, -, etc.
@@ -36,14 +98,24 @@ def parse_func_file(filepath):
         re.IGNORECASE
     )
 
-    for i, line in enumerate(lines):
-        stripped = line.strip()
-        if not stripped or stripped.startswith(";"):
-            continue
-
+    for i in _top_level_defun_lines(lines):
+        stripped = lines[i].strip()
         m = defun_re.match(stripped)
         if not m:
             continue
+
+        result = {
+            "file": relpath,
+            "function": None,
+            "category": None,
+            "original_name": None,
+            "params": [],
+            "locals": [],
+            "description": "",
+            "returns": "",
+            "examples": [],
+            "dependencies": list(deps),
+        }
 
         category = m.group(1).lower()
         name = m.group(2)
@@ -84,15 +156,12 @@ def parse_func_file(filepath):
         # Collect docstrings from subsequent lines
         if inline_doc is not None:
             result["description"] = inline_doc
-            # More docstrings follow on next lines
-            j = i + 1
-            extra = _collect_docstrings(lines, j)
+            extra = _collect_docstrings(lines, i + 1)
             if extra:
                 result["returns"] = extra[0]
                 result["examples"] = extra[1:]
         else:
-            j = i + 1
-            docs = _collect_docstrings(lines, j)
+            docs = _collect_docstrings(lines, i + 1)
             if docs:
                 result["description"] = docs[0]
             if len(docs) >= 2:
@@ -100,24 +169,35 @@ def parse_func_file(filepath):
             if len(docs) >= 3:
                 result["examples"] = docs[2:]
 
-        break  # Only parse the first defun
+        results.append(result)
 
-    # Extract require statements for dependencies
-    require_re = re.compile(r"""\(require\s+(?:\(quote\s+)?[']?([^)]+)\)""")
-    for line in lines:
-        stripped = line.strip()
-        # Skip comments, docstrings, and empty lines
-        if not stripped or stripped.startswith(";") or stripped.startswith('"'):
-            continue
-        rm = require_re.search(stripped)
-        if rm:
-            dep_raw = rm.group(1).strip()
-            # Strip leading '(' if present (e.g. from '(p:* string:*)')
-            if dep_raw.startswith("("):
-                dep_raw = dep_raw[1:].strip()
-            result["dependencies"].append(dep_raw)
+    return results
 
-    return result
+
+def _manifest_date():
+    """Deterministic snapshot date: last commit touching src/, else latest mtime.
+
+    Prevents daily 'make docs' from dirtying functions.json when src is unchanged.
+    """
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", ROOT_DIR, "log", "-1", "--format=%cs", "--", "src"],
+            text=True, stderr=subprocess.DEVNULL, timeout=5,
+        ).strip()
+        if out:
+            return out
+    except Exception:
+        pass
+    latest = 0.0
+    for root, _dirs, files in os.walk(SRC_DIR):
+        for f in files:
+            if f.endswith(".lsp"):
+                try:
+                    latest = max(latest, os.path.getmtime(os.path.join(root, f)))
+                except OSError:
+                    pass
+    return (datetime.date.fromtimestamp(latest).isoformat()
+            if latest else datetime.date.today().isoformat())
 
 
 def _ends_with_unescaped_quote(line):
@@ -176,7 +256,8 @@ def generate_manifest():
     """Generate the complete JSON manifest."""
     categories = {}
     all_functions = {}
-    stats = {"total_files": 0, "total_with_docs": 0, "total_without_docs": 0}
+    stats = {"total_files": 0, "total_functions": 0,
+             "total_with_docs": 0, "total_without_docs": 0}
 
     for root, dirs, files in os.walk(SRC_DIR):
         for fname in sorted(files):
@@ -184,34 +265,45 @@ def generate_manifest():
                 continue
 
             filepath = os.path.join(root, fname)
-            info = parse_func_file(filepath)
             stats["total_files"] += 1
+            infos = parse_func_file(filepath)
+            if not infos:
+                # Keep one placeholder for a file without a namespaced top-level defun
+                infos = [{
+                    "file": os.path.relpath(filepath, SRC_DIR),
+                    "function": None, "category": None, "original_name": None,
+                    "params": [], "locals": [], "description": "", "returns": "",
+                    "examples": [], "dependencies": _extract_dependencies(
+                        open(filepath, "r", encoding="utf-8", errors="replace").read().split("\n")),
+                }]
 
-            cat = info["category"] or "uncategorized"
-            if cat not in categories:
-                categories[cat] = {"functions": []}
+            for info in infos:
+                cat = info["category"] or "uncategorized"
+                if cat not in categories:
+                    categories[cat] = {"functions": []}
 
-            func_entry = OrderedDict([
-                ("name", info["function"] or fname.replace(".lsp", "")),
-                ("original_name", info.get("original_name") or info["function"]),
-                ("file", info["file"]),
-                ("params", info["params"]),
-                ("locals", info["locals"]),
-                ("description", info["description"]),
-                ("returns", info["returns"]),
-                ("examples", info["examples"]),
-                ("dependencies", info["dependencies"]),
-            ])
+                func_entry = OrderedDict([
+                    ("name", info["function"] or fname.replace(".lsp", "")),
+                    ("original_name", info.get("original_name") or info["function"]),
+                    ("file", info["file"]),
+                    ("params", info["params"]),
+                    ("locals", info["locals"]),
+                    ("description", info["description"]),
+                    ("returns", info["returns"]),
+                    ("examples", info["examples"]),
+                    ("dependencies", info["dependencies"]),
+                ])
 
-            categories[cat]["functions"].append(func_entry)
+                categories[cat]["functions"].append(func_entry)
+                stats["total_functions"] += 1
 
-            if info["function"]:
-                all_functions[info["function"]] = func_entry
+                if info["function"]:
+                    all_functions[info["function"]] = func_entry
 
-            if info["description"]:
-                stats["total_with_docs"] += 1
-            else:
-                stats["total_without_docs"] += 1
+                if info["description"]:
+                    stats["total_with_docs"] += 1
+                else:
+                    stats["total_without_docs"] += 1
 
     # Add category-level metadata
     for cat_key, cat_data in categories.items():
@@ -232,9 +324,9 @@ def generate_manifest():
 
     manifest = OrderedDict([
         ("_meta", OrderedDict([
-            ("generated", datetime.date.today().isoformat()),
+            ("generated", _manifest_date()),
             ("total_categories", len(sorted_categories)),
-            ("total_functions", stats["total_files"]),
+            ("total_functions", stats["total_functions"]),
             ("total_with_documentation", stats["total_with_docs"]),
             ("total_without_documentation", stats["total_without_docs"]),
             ("description", "@lisp 函数库 - AI Agent 可读清单"),
