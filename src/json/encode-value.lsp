@@ -10,7 +10,11 @@
     ((stringp v) (strcat "\"" (json:escape v) "\""))
     ((= (type v) 'SYM) (strcat "\"" (json:escape (vl-symbol-name v)) "\""))
     ((listp v)
-     (if (json:alist-p v)
+     (if (vl-every
+          '(lambda (p)
+             (and (vl-consp p)
+                  (or (stringp (car p)) (= (type (car p)) 'SYM))))
+          v)
          (strcat "{"
                  (string:from-list
                   (mapcar
