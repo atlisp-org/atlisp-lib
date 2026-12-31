@@ -25,7 +25,7 @@
   (setq methods
 	(vl-remove-if-not '(lambda(x)(vlax-method-applicable-p obj x))
 			  allmethods))
-  (list 
+  (list
    (substr (cadr (string:to-list (vl-princ-to-string obj) " "))6)
    properties methods)
   )

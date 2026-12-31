@@ -27,7 +27,7 @@
 	     (setvar "dynprompt" 1))
 	(if (setq olddyn (getvar "dynmode"))
 	    (setvar "dynmode" 3))
-	(setq lst-n 
+	(setq lst-n
   	      (mapcar 'itoa (list:range 1 (length lst-str) 1))
   	      )
 	(initget (string:from-list (if short? lst-str lst-n) " "))
@@ -42,7 +42,7 @@
 					(strcat
 					 x "("y")"))
 				      lst-str lst-n))
-			  
+
 			  "/")
   "]")))
 	(if olddyn

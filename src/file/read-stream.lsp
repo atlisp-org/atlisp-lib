@@ -21,7 +21,7 @@
       (Vlax-Put-Property stream 'Charset encoding)
       (Vlax-Invoke stream 'open)
       (vlax-invoke-method stream 'LoadFromFile FileName)
-      (setq str (Vlax-Invoke-Method stream 'readtext -1)) 
+      (setq str (Vlax-Invoke-Method stream 'readtext -1))
       (Vlax-Invoke-Method stream 'close)
       (vlax-release-object stream)))
   str

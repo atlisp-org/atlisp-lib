@@ -3,7 +3,7 @@
   "ename"
   "(layer:set-color \"jz-*\" 3)"
   (setq int-color (fix int-color))
-  (cond 
+  (cond
    ((p:stringp lay)
   (setq lst
 	  (vl-remove-if-not '(lambda (x)

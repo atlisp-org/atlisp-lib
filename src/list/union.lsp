@@ -8,4 +8,4 @@
   (if (not (list:member a lst *fuzz*))
     (setq lst (cons a lst))))
   lst)
-  
+

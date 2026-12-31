@@ -7,7 +7,7 @@
   (if (= (quote ename) (type ent))
       (cond
        ((wcmatch (entity:getdxf ent 0) "*POLYLINE,LINE,MLINE,CIRCLE,SPLINE,REGION")
-	(setq pldata (entget ent))	
+	(setq pldata (entget ent))
 	(if (= "POLYLINE"(entity:getdxf ent 0))
 	    (progn
 	      (setq nextent ent)
@@ -18,14 +18,14 @@
 		(setq pldata
     (append pldata
 			      (entget nextent))))))
-	(mapcar 'cdr 
+	(mapcar 'cdr
 		(vl-remove-if-not '(lambda(x)
 				     (or
 				      (= 10 (car x))
 				      (= 11 (car x))))
 				  pldata)))
        ((wcmatch (entity:getdxf ent 0) "ELLIPSE")
-	(mapcar 'cdr 
+	(mapcar 'cdr
 		(vl-remove-if-not '(lambda(x)
 				     (= 10 (car x)))
 				  (entget ent)))

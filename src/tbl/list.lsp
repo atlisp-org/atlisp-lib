@@ -1,4 +1,4 @@
-(defun tbl:list (tbl-name / tbl) 
+(defun tbl:list (tbl-name / tbl)
   "列 DXF表格tbl中的项目的名称。
 表格为:block,dimstyle,layer,linetype,textstyle,ucs,view,vport.
 也支持另类的layout，layout 本质是属性 block中的匿名块 *Space# 系列

@@ -26,4 +26,3 @@
   (vla-put-textstring (e2o ent-mtext) str)
   ent-mtext
   )
-  

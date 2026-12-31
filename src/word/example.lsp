@@ -12,4 +12,4 @@
   (word:close ax-doc)
   "关闭 app"
   (word:quit ax-word t))
-  
+

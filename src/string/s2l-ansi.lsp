@@ -11,7 +11,7 @@
       (while (setq byte% (car lst-src))
 	(cond
 	  ((and (= 0 h%)
-		(apply 'and 
+		(apply 'and
 		       (mapcar '= (list 92 85 43) lst-src)))
   (setq lst-src (cdr lst-src))
   (setq lst-src (cdr lst-src))

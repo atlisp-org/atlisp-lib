@@ -9,4 +9,4 @@
 			  (string:l2s-ansi (list chr)))
   (string:l2s-ansi (list chr))
   str))))
-  
+

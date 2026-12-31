@@ -2,7 +2,7 @@
   "查找定位可执行文件,仅支持exe扩展的文件"
   ;; (progn
   ;; (setq logfile (@::path-os(strcat @::*tmp-path* "pslog")))
-  ;; (@::cmd "shell" 
+  ;; (@::cmd "shell"
   ;;   (strcat "Get-Command "
   ;;     exename" -errorAction SilentlyContinue | Out-File -FilePath "
   ;;     logfile
@@ -21,4 +21,4 @@
     (setq res (@::path-os (strcat path"/"exename)))))
   res
   )
-  
+

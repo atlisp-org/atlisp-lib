@@ -3,7 +3,7 @@
   ""
   (or @::enable-start
 	  (@::check-pgp)
-	  (@::patch-pgp) 
+	  (@::patch-pgp)
 	  )
   (setvar "cmdecho" 0)
   (@::cmd "powershell"

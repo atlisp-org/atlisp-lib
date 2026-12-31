@@ -14,7 +14,7 @@
       (vl-symbol-name sym))
      (t (strcat "\""(vl-symbol-name sym)"\""))
      ))
-  
+
   (if (p:stringp lst)
       lst
   (cond
@@ -23,11 +23,10 @@
      ((p:dotpairp lst)
       (strcat (vl-symbol-name (car lst))"="(handle-value (cdr lst))";"))
      ((listp lst)
-      (cond 
+      (cond
        ((atom (car lst))
 	(strcat ":"(vl-string-trim ":" (vl-symbol-name (car lst)))
 		"{"
 		(dcl:lst2dcl (cdr lst))
 		"}"))
        (t (string:from-lst (mapcar 'dcl:lst2dcl lst)"")))))))
-  

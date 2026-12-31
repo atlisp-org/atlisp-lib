@@ -79,5 +79,5 @@
 		(setq unitp (member word @:*units*))))))
   (setq lst (reverse (cons tmp%
 			   lst)))
-  lst  
+  lst
   )

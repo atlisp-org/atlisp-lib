@@ -18,4 +18,4 @@
 			    @:tmp-stat-result)))
 	 (ui:dyndraw ent-table pt)
 	 )))
- 
+

@@ -6,4 +6,4 @@
   ((and (listp ss)
 	  (p:ename-listp ss))
      (length ss))))
-      
+

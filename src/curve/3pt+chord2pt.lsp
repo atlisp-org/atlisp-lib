@@ -2,7 +2,7 @@
 "已知圆弧上三点pt1,pt2,pt3,求此圆弧上和pt-on-arc弦长为chord-length的点"
 "pt"
 "(curve:3pt+chord2pt pt1 pt2 pt3 chord-length pt-on-arc)"
-	(setq 		
+	(setq
 		center (curve:3pt2o pt1 pt2 pt3)
 		radius (distance center pt1)
 	)
@@ -17,8 +17,8 @@
 
 	)
 	(setq pt-other (polar center angle2 radius))
-	
-	
+
+
   ;; 返回另一个点的坐标
   pt-other
 )

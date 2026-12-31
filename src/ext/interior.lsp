@@ -2,7 +2,7 @@
   "显化内部符号或函数。"
   "subr"
   "(ext:interior 'beep)"
-  (cond 
+  (cond
    ((listp fun)
   (foreach x fun (ext:interior x)))
    ((atom fun)
