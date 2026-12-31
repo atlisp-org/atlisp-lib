@@ -8,7 +8,7 @@
   (cond
   ((= (quote str)(type blknames))
      (setq blknames (list blknames)))
-  )     
+  )
   (setq ss-res (ssadd))
   (cond
   ((null sel-method)

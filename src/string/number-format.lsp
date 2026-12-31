@@ -17,7 +17,7 @@
   (if (and part-fraction
   (> (strlen part-fraction) int-fraction))
       (setq  part-fraction
-	     (cadr (string:to-list 
+	     (cadr (string:to-list
 		    (rtos (atof (strcat "0." part-fraction))
 			  2
 			  int-fraction)

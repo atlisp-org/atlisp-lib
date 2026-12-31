@@ -16,4 +16,3 @@
   (mapcar 'xdata:delete ename))
    ((p:picksetp ename)
   (mapcar 'xdata:delete (pickset:to-list ename)))))
-  

@@ -4,7 +4,7 @@
   (if (= 'pickset (type  ss))
       (setq ss (pickset:to-list ss)))
   (setq ssetobj (vla-Add (vla-get-SelectionSets *doc*) (strcat  "ss" (@:timestamp))))
-  
+
   (setq objs (vlax-make-safearray vlax-vbObject (cons 0 (1- (length ss))))
     cnt 0)
   (foreach obj% (pickset:to-vlalist ss)

@@ -3,7 +3,7 @@
   "将数字转化为汉语大写.,仅支持到万亿，只支持整数"
   "String"
   "(string:number2chinese 3587823416)"
-  (defun _n2big (str)      
+  (defun _n2big (str)
   (setq str (string:subst-all "壹" "1" str))
   (setq str (string:subst-all "贰" "2" str))
   (setq str (string:subst-all "叁" "3" str))
@@ -24,7 +24,7 @@
   (repeat n
           (setq i(1+ i))
           (setq TempStr(substr num (- n i)1))
-          
+
           ;;(setq TempStr (_n2big TempStr))
           (cond
            ((= i 0)
@@ -41,23 +41,23 @@
       (if (/= "零" TempStr)
         (setq TempStr (strcat TempStr "百"))
               )
-      )                        
+      )
            ((= i 3)
       (if (/= "零" TempStr)
         (setq TempStr (strcat TempStr "千"))
               )
-      )               
+      )
            ((= i 4)
       (if (= "零" TempStr)
         (setq TempStr  "万")
               (setq TempStr (strcat TempStr "万"))
               )
-      )               
+      )
            ((= i 5)
       (if (/= "零" TempStr)
         (setq TempStr (strcat TempStr "十"))
               )
-      )        
+      )
            ((= i 6)
       (if (/= "零" TempStr)
         (setq TempStr (strcat TempStr "百"))

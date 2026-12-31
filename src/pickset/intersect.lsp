@@ -12,4 +12,4 @@
        '(lambda (x)
 	 (not (member x ss2)))
        ss1)))
-	   
+

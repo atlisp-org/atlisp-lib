@@ -8,7 +8,7 @@
   (setq pts (quote nil))
   (setq begin-ang (entity:getdxf ent-arc 50))
   (setq end-ang (entity:getdxf ent-arc 51))
-  
+
   (setq rad (- (entity:getdxf ent-arc 51)
     (entity:getdxf ent-arc 50)))
   (if (< rad 0)(setq rad (+ rad (* 2 pi))))

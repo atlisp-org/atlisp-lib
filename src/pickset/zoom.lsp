@@ -5,17 +5,17 @@
   ""
   "(pickset:zoom (ssget))"
   (setq box (pickset:getbox ss 0))
-  (vla-ZoomCenter 
+  (vla-ZoomCenter
    *ACAD*
    (apply 'vlax-3D-point (point:centroid box))
    (* (if (and (setq magnify (@:get-config '@:magnify))
     (> magnify 0.01))
 	  magnify
 	1)
-      (/ 
-       (apply 
+      (/
+       (apply
 	'max
-	(mapcar 
+	(mapcar
          '/
          (mapcar '- (cadr box) (car box))
          (getvar "SCREENSIZE")

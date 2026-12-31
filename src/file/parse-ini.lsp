@@ -1,7 +1,7 @@
 (defun-q file:parse-ini ( filename / fp result sub str-line a&v *error*)
   "解析 ini 文件。"
   "list"
-  
+
   (defun *error* (msg)
   (if (= 'file (type fp)) (close fp))
   (@:*error* msg))
@@ -26,7 +26,7 @@
   (reverse result)
   )
 
-      
-      
 
-     
+
+
+

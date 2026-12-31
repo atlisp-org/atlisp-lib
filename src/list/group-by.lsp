@@ -13,4 +13,4 @@
 	(setq g (cons a% nil)))))
   (if g (setq res (cons (reverse g) res)))
   (reverse res))
-    
+

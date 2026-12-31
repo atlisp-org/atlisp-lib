@@ -7,7 +7,7 @@
   (setq obj-tree (string:to-list str "."))
   ;;(setq res (eval (read (car obj-tree))))
   (setq res sym)
-  
+
   (while (and (p:vlap res)  (cddr obj-tree))
   (setq porm (string:to-list (cadr obj-tree) "("))
   (cond
@@ -19,4 +19,4 @@
        (setq obj-tree (cdr obj-tree))
        )))
   (vlax-put-property  res  (read (car (setq obj-tree (cdr obj-tree)))) value))
-	       
+

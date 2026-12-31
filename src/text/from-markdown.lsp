@@ -32,4 +32,4 @@
   (setq lst-str (mapcar 'handle-header lst-str))
   (setq lst-str (mapcar 'handle-strong lst-str))
   (string:from-list lst-str "\\P"))
-	 
+

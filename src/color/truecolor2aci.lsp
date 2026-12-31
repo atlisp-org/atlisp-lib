@@ -5,5 +5,5 @@
   (setq ci (color:interface))
   (vla-put-entitycolor ci long)
   (vla-get-colorindex ci))
-  
-  
+
+

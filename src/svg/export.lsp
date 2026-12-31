@@ -1,4 +1,4 @@
-(defun svg:export (ss path / i out lst-ss color w h ox oy) 
+(defun svg:export (ss path / i out lst-ss color w h ox oy)
   "将选择的图元生成SVG, ss 选择集,path 输出文件路径。当前只支持二维多段线和线段"
   ""
   "(svg:export (ssget) \"C:/example.svg\")"
@@ -32,8 +32,8 @@
   ((wcmatch (entity:getdxf curve 0) "LWPOLYLINE,LINE")
      (write-line (strcat "<polyline points=\""
   (string:from-list
-			  (mapcar 
-			   '(lambda (x) 
+			  (mapcar
+			   '(lambda (x)
 			      (strcat (rtos (- (car x) ox) 2 3)","(rtos (- h (- (cadr x) oy)) 2 3)
 				      ))
 			   (progn
@@ -45,7 +45,7 @@
 			  " ")
   "\" style=\"fill:none;stroke:"color";stroke-width:"
   (rtos bold 2 3)
-  "\" />") 
+  "\" />")
 		 out))
   ((wcmatch (entity:getdxf curve 0) "CIRCLE")
      (setq x (entity:getdxf curve 10))
@@ -57,7 +57,7 @@
   "fill=\"white\" />")
 		 out))
   ))
-    
+
   (write-line "</svg>" out)
   (close out)
   (princ))

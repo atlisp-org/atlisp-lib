@@ -1,7 +1,7 @@
 (defun color:rgb2css (lst-color)
   "将 color 的三色值转换为 #FFFFFF 样式的字符串"
   "String"
-  
+
   (strcat "#"
 	  (string:from-list
   (mapcar

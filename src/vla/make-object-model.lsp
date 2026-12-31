@@ -8,9 +8,9 @@
   (write-line (strcat
     "\""(car dumpdata)"\":{"
     (if (cadr dumpdata)
-		   (strcat 
+		   (strcat
 		    "\"property\": ["
-		    
+
 		    (string:from-list
 		     (mapcar '(lambda(x) (strcat "\""(strcase (vl-princ-to-string x)t) "\""))
     (cadr dumpdata))

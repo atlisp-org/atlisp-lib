@@ -24,7 +24,7 @@
 	 ))
    ;; 面积
    (progn
-     (setq area1 
+     (setq area1
   (if (= "LINE" (entity:getdxf curve1 0))
     0 (vla-get-area o1)))
      (setq area2
@@ -38,6 +38,6 @@
        (t nil))
      )
    ))
-      
-      
-  
+
+
+

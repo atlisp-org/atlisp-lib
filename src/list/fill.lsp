@@ -8,4 +8,4 @@
       (repeat (- (fix n) (length lst))
 	      (setq lst (append lst (list element)))))
   lst)
-  
+
