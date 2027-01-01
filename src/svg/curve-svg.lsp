@@ -1,0 +1,57 @@
+(defun svg:curve->svg (ent ctx / typ tol pts closed cen r a1 a2 maj ratio
+                       res f d)
+  "将 ARC/ELLIPSE/SPLINE 转为 SVG path 元素。"
+  "SVG 元素字符串列表，失败返回 nil"
+  "(svg:curve->svg (car (entsel)) ctx)"
+  (setq typ (entity:getdxf ent 0)
+        tol (max (/ (nth 2 ctx) 200.0) 1e-6)
+        pts nil closed nil)
+  (cond
+    ((= typ "ARC")
+     (setq cen (entity:getdxf ent 10)
+           r (entity:getdxf ent 40)
+           a1 (entity:getdxf ent 50)
+           a2 (entity:getdxf ent 51))
+     (if (and cen (numberp r) (numberp a1) (numberp a2))
+         (setq pts (svg:arc-points cen r a1 a2 T tol))))
+    ((= typ "ELLIPSE")
+     (setq a1 (entity:getdxf ent 41)
+           a2 (entity:getdxf ent 42))
+     (if (not (numberp a1)) (setq a1 0.0))
+     (if (not (numberp a2)) (setq a2 (* 2.0 pi)))
+     (if (>= (abs (- a2 a1)) (- (* 2.0 pi) 1e-6))
+         (setq closed T))
+     (setq res (vl-catch-all-apply 'svg:sample-curve (list ent tol)))
+     (if (and res (not (vl-catch-all-error-p res)) (listp res))
+         (setq pts res)
+         (progn
+           (setq cen (entity:getdxf ent 10)
+                 maj (entity:getdxf ent 11)
+                 ratio (entity:getdxf ent 40))
+           (if (not (numberp ratio)) (setq ratio 1.0))
+           (if (and cen maj)
+               (setq pts (svg:ellipse-points cen maj ratio a1 a2 T tol))))))
+    ((= typ "SPLINE")
+     (setq res (vl-catch-all-apply 'svg:sample-curve (list ent tol)))
+     (if (and res (not (vl-catch-all-error-p res)) (listp res))
+         (setq pts res)
+         (progn
+           (if (null curve:get-points)
+               (require 'curve:*))
+           (setq res (vl-catch-all-apply 'curve:get-points (list ent)))
+           (if (and res (not (vl-catch-all-error-p res)))
+               (setq pts res))))
+     (setq f (entity:getdxf ent 70))
+     (if (and f (= 1 (logand 1 f)))
+         (setq closed T))
+     (setq res (vl-catch-all-apply 'vlax-curve-isClosed (list ent)))
+     (if (and res (not (vl-catch-all-error-p res)))
+         (setq closed (if res T nil)))))
+  (if (and pts (>= (length pts) 2))
+      (progn
+        (setq d (svg:path-d pts ctx closed))
+        (if (= d "")
+            nil
+            (list (strcat "<path d=\"" d "\" "
+                          (svg:stroke-style ent) " />"))))
+      nil))
