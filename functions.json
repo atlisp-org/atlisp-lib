@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "generated": "2026-12-26",
-    "total_categories": 67,
-    "total_functions": 950,
-    "total_with_documentation": 760,
-    "total_without_documentation": 190,
+    "generated": "2027-01-01",
+    "total_categories": 71,
+    "total_functions": 1039,
+    "total_with_documentation": 836,
+    "total_without_documentation": 203,
     "description": "@lisp 函数库 - AI Agent 可读清单",
     "naming_convention": "category:function-name (e.g. m:gcd, entity:getdxf)",
     "dependency_syntax": "(require 'category:*) 或 (require '(cat1:* cat2:*))"
@@ -2347,6 +2347,404 @@
           "returns": "",
           "examples": [],
           "dependencies": []
+        }
+      ]
+    },
+    "docdb": {
+      "description": "文档数据库：从 .lsp 源码自动生成 JSON/SQL 文档数据库并支持检索统计。",
+      "count": 18,
+      "functions": [
+        {
+          "name": "docdb:build",
+          "original_name": "docdb:build",
+          "file": "docdb/build.lsp",
+          "params": [
+            "root",
+            "version",
+            "source"
+          ],
+          "locals": [
+            "records",
+            "ver",
+            "src"
+          ],
+          "description": "扫描目录树生成文档数据库 alist（schema/version/source/count/records）。",
+          "returns": "文档数据库 alist；目录下无有效函数时返回 nil",
+          "examples": [
+            "(docdb:build \\\"src/help\\\" \\\"1.0.0\\\")"
+          ],
+          "dependencies": [
+            "docdb:*"
+          ]
+        },
+        {
+          "name": "docdb:from-dir",
+          "original_name": "docdb:from-dir",
+          "file": "docdb/from-dir.lsp",
+          "params": [
+            "dir"
+          ],
+          "locals": [
+            "entries"
+          ],
+          "description": "扫描单个目录（不递归）下 .lsp 文件并生成文档记录列表（按函数名排序）。",
+          "returns": "文档记录列表；目录不存在或无有效函数时返回 nil",
+          "examples": [
+            "(docdb:from-dir \\\"src/string\\\")"
+          ],
+          "dependencies": [
+            "help:* docdb:*"
+          ]
+        },
+        {
+          "name": "docdb:from-entries",
+          "original_name": "docdb:from-entries",
+          "file": "docdb/from-entries.lsp",
+          "params": [
+            "entries"
+          ],
+          "locals": [
+            "res",
+            "seen",
+            "rec",
+            "key",
+            "recs"
+          ],
+          "description": "将帮助条目列表规范化为按函数名排序、去重的文档记录列表。",
+          "returns": "文档记录列表；无有效条目返回 nil",
+          "examples": [
+            "(docdb:from-entries (list (help:from-file \\\"src/string/split.lsp\\\")))"
+          ],
+          "dependencies": [
+            "help:* docdb:*"
+          ]
+        },
+        {
+          "name": "docdb:from-tree",
+          "original_name": "docdb:from-tree",
+          "file": "docdb/from-tree.lsp",
+          "params": [
+            "root"
+          ],
+          "locals": [
+            "files",
+            "entries",
+            "f"
+          ],
+          "description": "递归扫描目录树下所有 .lsp 文件并生成文档记录列表（按函数名排序）。",
+          "returns": "文档记录列表；目录不存在或无有效函数时返回 nil",
+          "examples": [
+            "(docdb:from-tree \\\"src/help\\\")"
+          ],
+          "dependencies": [
+            "help:* docdb:*"
+          ]
+        },
+        {
+          "name": "docdb:get",
+          "original_name": "docdb:get",
+          "file": "docdb/get.lsp",
+          "params": [
+            "db",
+            "name"
+          ],
+          "locals": [
+            "records",
+            "target",
+            "rec",
+            "rname",
+            "found"
+          ],
+          "description": "在文档数据库中按函数名精确查找记录（不区分大小写）。",
+          "returns": "文档记录 alist；未找到或参数无效返回 nil",
+          "examples": [
+            "(docdb:get db \\\"string:split\\\")"
+          ],
+          "dependencies": [
+            "help:* docdb:*"
+          ]
+        },
+        {
+          "name": "docdb:join-text",
+          "original_name": "docdb:join-text",
+          "file": "docdb/join-text.lsp",
+          "params": [
+            "lst",
+            "sep"
+          ],
+          "locals": [
+            "parts",
+            "item"
+          ],
+          "description": "将列表元素转为字符串并用 sep 连接（跳过 nil）。",
+          "returns": "字符串；空表返回空串",
+          "examples": [
+            "(docdb:join-text '(\\\"a\\\" \\\"b\\\") \\\" \\\") => \\\"a b\\\""
+          ],
+          "dependencies": [
+            "string:*"
+          ]
+        },
+        {
+          "name": "docdb:list-files",
+          "original_name": "docdb:list-files",
+          "file": "docdb/list-files.lsp",
+          "params": [
+            "root"
+          ],
+          "locals": [
+            "sep",
+            "queue",
+            "dir",
+            "name",
+            "found",
+            "seen"
+          ],
+          "description": "递归列出目录下所有 .lsp 文件完整路径（按路径排序）。",
+          "returns": "文件路径列表；目录不存在或没有 .lsp 文件时返回 nil",
+          "examples": [
+            "(docdb:list-files \\\"src/help\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "docdb:load",
+          "original_name": "docdb:load",
+          "file": "docdb/load.lsp",
+          "params": [
+            "path"
+          ],
+          "locals": [
+            "fp",
+            "line",
+            "lines",
+            "content",
+            "data"
+          ],
+          "description": "读取文档数据库 JSON 文件并解析为 alist（校验 schema 标记）。",
+          "returns": "文档数据库 alist；文件不存在、解析失败或 schema 不匹配返回 nil",
+          "examples": [
+            "(docdb:load \\\"docs-db.json\\\")"
+          ],
+          "dependencies": [
+            "help:* json:* string:*"
+          ]
+        },
+        {
+          "name": "docdb:query",
+          "original_name": "docdb:query",
+          "file": "docdb/query.lsp",
+          "params": [
+            "db",
+            "keyword",
+            "namespace"
+          ],
+          "locals": [
+            "records",
+            "res",
+            "rec",
+            "ns",
+            "kw",
+            "ns-key",
+            "rns"
+          ],
+          "description": "在文档数据库中按关键字与命名空间过滤检索（不区分大小写，保留记录顺序）。",
+          "returns": "匹配的文档记录列表；无匹配或数据库无效返回 nil",
+          "examples": [
+            "(docdb:query db \\\"split\\\" \\\"string\\\")"
+          ],
+          "dependencies": [
+            "help:* docdb:*"
+          ]
+        },
+        {
+          "name": "docdb:readme",
+          "original_name": "docdb:readme",
+          "file": "docdb/readme.lsp",
+          "params": [],
+          "locals": [],
+          "description": "文档数据库：从 .lsp 源码自动生成 JSON/SQL 文档数据库并支持检索统计。",
+          "returns": "nil",
+          "examples": [
+            "(docdb:readme)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "docdb:record-text",
+          "original_name": "docdb:record-text",
+          "file": "docdb/record-text.lsp",
+          "params": [
+            "rec"
+          ],
+          "locals": [
+            "parts",
+            "val"
+          ],
+          "description": "拼接记录的可检索字段文本（名称、命名空间、用法、说明、返回、参数、示例、文件）。",
+          "returns": "字符串；无效记录返回空串",
+          "examples": [
+            "(docdb:record-text rec)"
+          ],
+          "dependencies": [
+            "help:* string:*"
+          ]
+        },
+        {
+          "name": "docdb:record",
+          "original_name": "docdb:record",
+          "file": "docdb/record.lsp",
+          "params": [
+            "entry"
+          ],
+          "locals": [
+            "name",
+            "ns",
+            "pos",
+            "params",
+            "locals",
+            "desc",
+            "ret",
+            "examples",
+            "file",
+            "usage"
+          ],
+          "description": "将帮助条目规范化为文档数据库记录（补充命名空间与用法字段）。",
+          "returns": "文档记录 alist；缺少有效函数名时返回 nil",
+          "examples": [
+            "(docdb:record (help:from-file \\\"src/string/split.lsp\\\"))"
+          ],
+          "dependencies": [
+            "help:*"
+          ]
+        },
+        {
+          "name": "docdb:records",
+          "original_name": "docdb:records",
+          "file": "docdb/records.lsp",
+          "params": [
+            "db"
+          ],
+          "locals": [],
+          "description": "从文档数据库 alist 或记录列表中提取文档记录列表。",
+          "returns": "文档记录列表；无效输入返回 nil",
+          "examples": [
+            "(docdb:records db)"
+          ],
+          "dependencies": [
+            "help:*"
+          ]
+        },
+        {
+          "name": "docdb:save",
+          "original_name": "docdb:save",
+          "file": "docdb/save.lsp",
+          "params": [
+            "db",
+            "path",
+            "format"
+          ],
+          "locals": [
+            "fmt",
+            "data",
+            "fp",
+            "mode"
+          ],
+          "description": "将文档数据库保存到文件：默认 JSON，format 为 \\\"sql\\\" 时导出 SQL 脚本。",
+          "returns": "保存的文件路径；参数无效或写入失败返回 nil",
+          "examples": [
+            "(docdb:save (docdb:build \\\"src/help\\\") \\\"docs-db.json\\\")"
+          ],
+          "dependencies": [
+            "docdb:* json:* string:*"
+          ]
+        },
+        {
+          "name": "docdb:sql-escape",
+          "original_name": "docdb:sql-escape",
+          "file": "docdb/sql-escape.lsp",
+          "params": [
+            "str"
+          ],
+          "locals": [
+            "s"
+          ],
+          "description": "转义 SQL 字符串字面量中的单引号（' -> ''）。",
+          "returns": "转义后的字符串；非字符串按空串处理",
+          "examples": [
+            "(docdb:sql-escape \\\"it's\\\") => \\\"it''s\\\""
+          ],
+          "dependencies": [
+            "string:*"
+          ]
+        },
+        {
+          "name": "docdb:sql-quote",
+          "original_name": "docdb:sql-quote",
+          "file": "docdb/sql-quote.lsp",
+          "params": [
+            "value"
+          ],
+          "locals": [
+            "s"
+          ],
+          "description": "将值格式化为 SQL 字面量（字符串加单引号并转义，nil 为 NULL）。",
+          "returns": "SQL 字面量字符串",
+          "examples": [
+            "(docdb:sql-quote \\\"it's\\\") => \\\"'it''s'\\\""
+          ],
+          "dependencies": [
+            "docdb:*"
+          ]
+        },
+        {
+          "name": "docdb:sql",
+          "original_name": "docdb:sql",
+          "file": "docdb/sql.lsp",
+          "params": [
+            "db"
+          ],
+          "locals": [
+            "records",
+            "lines",
+            "header",
+            "rec"
+          ],
+          "description": "将文档数据库导出为 SQLite/PostgreSQL 兼容的建表与插入脚本。",
+          "returns": "SQL 字符串；数据库无记录时返回 nil",
+          "examples": [
+            "(docdb:sql (docdb:build \\\"src/help\\\"))"
+          ],
+          "dependencies": [
+            "help:* docdb:* string:*"
+          ]
+        },
+        {
+          "name": "docdb:stats",
+          "original_name": "docdb:stats",
+          "file": "docdb/stats.lsp",
+          "params": [
+            "db"
+          ],
+          "locals": [
+            "records",
+            "total",
+            "documented",
+            "counts",
+            "rec",
+            "ns",
+            "desc",
+            "found",
+            "pair"
+          ],
+          "description": "统计文档数据库记录数、有说明文档数及按命名空间分布。",
+          "returns": "统计 alist（total/documented/undocumented/namespaces）；无记录返回 nil",
+          "examples": [
+            "(docdb:stats (docdb:build \\\"src/help\\\"))"
+          ],
+          "dependencies": [
+            "help:* docdb:*"
+          ]
         }
       ]
     },
@@ -5748,6 +6146,260 @@
         }
       ]
     },
+    "help": {
+      "description": "帮助系统（多渠道）：从 .lsp 源码 docstring 生成条目，并渲染为 text/markdown/html/json。",
+      "count": 13,
+      "functions": [
+        {
+          "name": "help:escape-html",
+          "original_name": "help:escape-html",
+          "file": "help/escape-html.lsp",
+          "params": [
+            "str"
+          ],
+          "locals": [
+            "s"
+          ],
+          "description": "转义 HTML 特殊字符（& < > \\\" '）。",
+          "returns": "转义后的字符串；输入非字符串返回空串",
+          "examples": [
+            "(help:escape-html \\\"<a&b>\\\") => \\\"&lt;a&amp;b&gt;\\\""
+          ],
+          "dependencies": [
+            "string:*"
+          ]
+        },
+        {
+          "name": "help:field",
+          "original_name": "help:field",
+          "file": "help/field.lsp",
+          "params": [
+            "entry",
+            "key"
+          ],
+          "locals": [
+            "k",
+            "found",
+            "pair",
+            "pk"
+          ],
+          "description": "读取帮助条目 alist 中的字段，键可为字符串或符号（忽略大小写）。",
+          "returns": "字段值；条目或键非法时返回 nil",
+          "examples": [
+            "(help:field (help:from-file \\\"src/string/split.lsp\\\") \\\"name\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "help:format-html",
+          "original_name": "help:format-html",
+          "file": "help/format-html.lsp",
+          "params": [
+            "entry"
+          ],
+          "locals": [
+            "name",
+            "usage",
+            "desc",
+            "ret",
+            "examples",
+            "lines",
+            "ex-text"
+          ],
+          "description": "将帮助条目渲染为 HTML 片段渠道输出（帮助文档/Web 页面）。",
+          "returns": "字符串；无效条目返回 nil",
+          "examples": [
+            "(help:format-html (help:from-file \\\"src/string/split.lsp\\\"))"
+          ],
+          "dependencies": [
+            "string:*"
+          ]
+        },
+        {
+          "name": "help:format-json",
+          "original_name": "help:format-json",
+          "file": "help/format-json.lsp",
+          "params": [
+            "entry"
+          ],
+          "locals": [],
+          "description": "将帮助条目渲染为 JSON 渠道输出（IDE/LSP/MCP/Agent 消费）。",
+          "returns": "JSON 字符串；无效条目返回 nil",
+          "examples": [
+            "(help:format-json (help:from-file \\\"src/string/split.lsp\\\"))"
+          ],
+          "dependencies": [
+            "json:*"
+          ]
+        },
+        {
+          "name": "help:format-markdown",
+          "original_name": "help:format-markdown",
+          "file": "help/format-markdown.lsp",
+          "params": [
+            "entry"
+          ],
+          "locals": [
+            "name",
+            "usage",
+            "desc",
+            "ret",
+            "examples",
+            "lines",
+            "ex"
+          ],
+          "description": "将帮助条目渲染为 Markdown 渠道输出（文档站点/README）。",
+          "returns": "字符串；无效条目返回 nil",
+          "examples": [
+            "(help:format-markdown (help:from-file \\\"src/string/split.lsp\\\"))"
+          ],
+          "dependencies": [
+            "string:*"
+          ]
+        },
+        {
+          "name": "help:format-text",
+          "original_name": "help:format-text",
+          "file": "help/format-text.lsp",
+          "params": [
+            "entry"
+          ],
+          "locals": [
+            "usage",
+            "desc",
+            "ret",
+            "examples",
+            "lines"
+          ],
+          "description": "将帮助条目渲染为命令行纯文本渠道输出。",
+          "returns": "字符串；无效条目返回 nil",
+          "examples": [
+            "(help:format-text (help:from-file \\\"src/string/split.lsp\\\"))"
+          ],
+          "dependencies": [
+            "string:*"
+          ]
+        },
+        {
+          "name": "help:from-dir",
+          "original_name": "help:from-dir",
+          "file": "help/from-dir.lsp",
+          "params": [
+            "dir"
+          ],
+          "locals": [
+            "sep",
+            "files",
+            "ch"
+          ],
+          "description": "扫描目录下所有 .lsp 文件并生成帮助条目列表（按文件名排序）。",
+          "returns": "帮助条目列表；目录不存在时返回 nil",
+          "examples": [
+            "(help:from-dir \\\"src/string\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "help:from-file",
+          "original_name": "help:from-file",
+          "file": "help/from-file.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": [
+            "string:*"
+          ]
+        },
+        {
+          "name": "help:read-defun",
+          "original_name": "help:read-defun",
+          "file": "help/read-defun.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "help:readme",
+          "original_name": "help:readme",
+          "file": "help/readme.lsp",
+          "params": [],
+          "locals": [],
+          "description": "帮助系统（多渠道）：从 .lsp 源码 docstring 生成条目，并渲染为 text/markdown/html/json。",
+          "returns": "nil",
+          "examples": [
+            "(help:readme)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "help:render",
+          "original_name": "help:render",
+          "file": "help/render.lsp",
+          "params": [
+            "entry",
+            "channel"
+          ],
+          "locals": [
+            "ch"
+          ],
+          "description": "按渠道渲染帮助条目，支持 text/markdown/html/json 及常见别名。",
+          "returns": "渲染后的字符串；未知渠道或无效条目返回 nil",
+          "examples": [
+            "(help:render (help:from-file \\\"src/string/split.lsp\\\") \\\"markdown\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "help:search",
+          "original_name": "help:search",
+          "file": "help/search.lsp",
+          "params": [
+            "entries",
+            "keyword"
+          ],
+          "locals": [
+            "kw",
+            "res",
+            "entry",
+            "key",
+            "val",
+            "v",
+            "hay"
+          ],
+          "description": "在帮助条目列表中按关键字检索名称、参数、说明、返回值和示例（不区分大小写）。",
+          "returns": "匹配的帮助条目列表（保留原顺序）",
+          "examples": [
+            "(help:search (help:from-dir \\\"src/string\\\") \\\"split\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "help:usage",
+          "original_name": "help:usage",
+          "file": "help/usage.lsp",
+          "params": [
+            "entry"
+          ],
+          "locals": [
+            "name",
+            "params"
+          ],
+          "description": "生成函数用法行，如 (string:split str separator)。",
+          "returns": "字符串；缺少函数名时返回 nil",
+          "examples": [
+            "(help:usage (help:from-file \\\"src/string/split.lsp\\\"))"
+          ],
+          "dependencies": [
+            "string:*"
+          ]
+        }
+      ]
+    },
     "iconv": {
       "description": "",
       "count": 2,
@@ -7954,6 +8606,159 @@
           "returns": "list",
           "examples": [],
           "dependencies": []
+        }
+      ]
+    },
+    "lsp": {
+      "description": "",
+      "count": 8,
+      "functions": [
+        {
+          "name": "lsp:capabilities",
+          "original_name": "lsp:capabilities",
+          "file": "lsp/capabilities.lsp",
+          "params": [],
+          "locals": [],
+          "description": "生成 @lisp 语言服务的 LSP ServerCapabilities 关联表。",
+          "returns": "ServerCapabilities 关联表",
+          "examples": [
+            "(lsp:capabilities)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "lsp:completion-item",
+          "original_name": "lsp:completion-item",
+          "file": "lsp/completion-item.lsp",
+          "params": [
+            "entry"
+          ],
+          "locals": [
+            "name",
+            "usage",
+            "doc"
+          ],
+          "description": "将帮助条目转换为 LSP CompletionItem（kind=3 函数），供编辑器补全使用。",
+          "returns": "CompletionItem 关联表；无效条目返回 nil",
+          "examples": [
+            "(lsp:completion-item (help:from-file \\\"src/string/split.lsp\\\"))"
+          ],
+          "dependencies": [
+            "help:*"
+          ]
+        },
+        {
+          "name": "lsp:completion-items",
+          "original_name": "lsp:completion-items",
+          "file": "lsp/completion-items.lsp",
+          "params": [
+            "entries"
+          ],
+          "locals": [
+            "res",
+            "item"
+          ],
+          "description": "将帮助条目列表批量转换为 LSP CompletionItem 列表（跳过无效条目）。",
+          "returns": "CompletionItem 列表；无有效条目返回 nil",
+          "examples": [
+            "(lsp:completion-items (help:from-dir \\\"src/string\\\"))"
+          ],
+          "dependencies": [
+            "lsp:*"
+          ]
+        },
+        {
+          "name": "lsp:hover",
+          "original_name": "lsp:hover",
+          "file": "lsp/hover.lsp",
+          "params": [
+            "entry"
+          ],
+          "locals": [
+            "doc"
+          ],
+          "description": "将帮助条目转换为 LSP Hover（Markdown MarkupContent），供悬停提示使用。",
+          "returns": "Hover 关联表；无效条目返回 nil",
+          "examples": [
+            "(lsp:hover (help:from-file \\\"src/string/split.lsp\\\"))"
+          ],
+          "dependencies": [
+            "help:*"
+          ]
+        },
+        {
+          "name": "lsp:initialize-result",
+          "original_name": "lsp:initialize-result",
+          "file": "lsp/initialize-result.lsp",
+          "params": [
+            "version"
+          ],
+          "locals": [
+            "ver"
+          ],
+          "description": "生成 LSP initialize 响应结果（capabilities + serverInfo），version 为空用 1.0.0。",
+          "returns": "InitializeResult 关联表",
+          "examples": [
+            "(lsp:initialize-result \\\"1.2.0\\\")"
+          ],
+          "dependencies": [
+            "lsp:*"
+          ]
+        },
+        {
+          "name": "lsp:manifest-json",
+          "original_name": "lsp:manifest-json",
+          "file": "lsp/manifest-json.lsp",
+          "params": [
+            "dir",
+            "version"
+          ],
+          "locals": [
+            "data"
+          ],
+          "description": "扫描目录并将 LSP 清单编码为 JSON 字符串，供编辑器/语言服务直接读取。",
+          "returns": "JSON 字符串；目录下无有效函数时返回 nil",
+          "examples": [
+            "(lsp:manifest-json \\\"src/string\\\" \\\"1.0.0\\\")"
+          ],
+          "dependencies": [
+            "json:* lsp:*"
+          ]
+        },
+        {
+          "name": "lsp:manifest",
+          "original_name": "lsp:manifest",
+          "file": "lsp/manifest.lsp",
+          "params": [
+            "dir",
+            "version"
+          ],
+          "locals": [
+            "entries",
+            "items",
+            "ver"
+          ],
+          "description": "扫描目录生成编辑器语言服务清单（initializeResult + completions + entries）。",
+          "returns": "LSP 清单关联表；目录下无有效函数时返回 nil",
+          "examples": [
+            "(lsp:manifest \\\"src/string\\\" \\\"1.0.0\\\")"
+          ],
+          "dependencies": [
+            "help:* lsp:*"
+          ]
+        },
+        {
+          "name": "lsp:signature-help",
+          "original_name": "lsp:signature-help",
+          "file": "lsp/signature-help.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": [
+            "help:*"
+          ]
         }
       ]
     },
@@ -11601,32 +12406,1006 @@
     },
     "svg": {
       "description": "",
-      "count": 1,
+      "count": 36,
       "functions": [
+        {
+          "name": "svg:circle->svg",
+          "original_name": "svg:circle->svg",
+          "file": "svg/circle-svg.lsp",
+          "params": [
+            "ent",
+            "ctx"
+          ],
+          "locals": [
+            "cen",
+            "r",
+            "sf",
+            "p",
+            "rr"
+          ],
+          "description": "将 CIRCLE 转为 SVG circle 元素。",
+          "returns": "SVG 元素字符串列表，失败返回 nil",
+          "examples": [
+            "(svg:circle->svg (car (entsel)) ctx)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:color",
+          "original_name": "svg:color",
+          "file": "svg/color.lsp",
+          "params": [
+            "ent"
+          ],
+          "locals": [
+            "tc",
+            "aci",
+            "rgb"
+          ],
+          "description": "获取图元的 SVG 颜色，优先真彩色组码 420，其次 ACI/图层色，默认黑色。",
+          "returns": "CSS 颜色字符串，如 \\\"#000000\\\"",
+          "examples": [
+            "(svg:color (car (entsel)))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:curve->svg",
+          "original_name": "svg:curve->svg",
+          "file": "svg/curve-svg.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": [
+            "curve:*"
+          ]
+        },
+        {
+          "name": "svg:arc-points",
+          "original_name": "svg:arc-points",
+          "file": "svg/curve-util.lsp",
+          "params": [
+            "cen",
+            "rad",
+            "a1",
+            "a2",
+            "ccw",
+            "tol"
+          ],
+          "locals": [
+            "sweep",
+            "n",
+            "i",
+            "ang",
+            "pts",
+            "cx",
+            "cy"
+          ],
+          "description": "按容差对圆弧采样，返回从起点到终点的二维点表。",
+          "returns": "二维点表",
+          "examples": [
+            "(svg:arc-points '(0 0 0) 10.0 0.0 (/ pi 2) T 0.5)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:bulge-points",
+          "original_name": "svg:bulge-points",
+          "file": "svg/curve-util.lsp",
+          "params": [
+            "p1",
+            "p2",
+            "bulge",
+            "tol"
+          ],
+          "locals": [
+            "cen",
+            "rad",
+            "a1",
+            "sweep",
+            "n",
+            "i",
+            "ang",
+            "pts",
+            "pt1",
+            "pt2"
+          ],
+          "description": "将两点及凸度表示的圆弧离散为点表，凸度为 0 时返回直线段。",
+          "returns": "二维点表",
+          "examples": [
+            "(svg:bulge-points '(0 0) '(10 0) 1.0 0.5)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:ellipse-points",
+          "original_name": "svg:ellipse-points",
+          "file": "svg/curve-util.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "svg:verts-points",
+          "original_name": "svg:verts-points",
+          "file": "svg/curve-util.lsp",
+          "params": [
+            "verts",
+            "closed",
+            "tol"
+          ],
+          "locals": [
+            "n",
+            "i",
+            "v1",
+            "v2",
+            "seg",
+            "res"
+          ],
+          "description": "将顶点/凸度表离散为点表，verts 元素为 (点 凸度)，closed 为真时闭合。",
+          "returns": "二维点表",
+          "examples": [
+            "(svg:verts-points (list (list '(0 0) 0.0) (list '(10 0) 0.0)) nil 0.5)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:sample-curve",
+          "original_name": "svg:sample-curve",
+          "file": "svg/curve-util.lsp",
+          "params": [
+            "ent",
+            "tol"
+          ],
+          "locals": [
+            "p0",
+            "p1",
+            "d0",
+            "d1",
+            "len",
+            "n",
+            "i",
+            "pts"
+          ],
+          "description": "用 vlax-curve 按曲线长度与容差采样，返回点表。",
+          "returns": "点表或 nil",
+          "examples": [
+            "(svg:sample-curve (car (entsel)) 0.5)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:dimension->svg",
+          "original_name": "svg:dimension->svg",
+          "file": "svg/dimension-svg.lsp",
+          "params": [
+            "ent",
+            "ctx"
+          ],
+          "locals": [
+            "obj",
+            "tmp",
+            "r",
+            "arr",
+            "objs",
+            "o",
+            "e",
+            "sub",
+            "res",
+            "blkname"
+          ],
+          "description": "复制并炸开 DIMENSION 临时副本，输出其几何图元后删除临时图元；若 CAD 不支持炸开标注则回退读取标注匿名块几何，不修改原标注。",
+          "returns": "SVG 元素字符串列表，失败返回 nil",
+          "examples": [
+            "(svg:dimension->svg (car (entsel)) ctx)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:entity->svg",
+          "original_name": "svg:entity->svg",
+          "file": "svg/entity-svg.lsp",
+          "params": [
+            "ent",
+            "ctx"
+          ],
+          "locals": [
+            "typ"
+          ],
+          "description": "按图元类型分发到对应的 SVG 转换函数，不支持类型返回 nil。",
+          "returns": "SVG 元素字符串列表或 nil",
+          "examples": [
+            "(svg:entity->svg (car (entsel)) ctx)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:escape",
+          "original_name": "svg:escape",
+          "file": "svg/escape.lsp",
+          "params": [
+            "str"
+          ],
+          "locals": [
+            "s"
+          ],
+          "description": "对文本进行 XML 转义，处理 & < > \\\" ' 五个字符。",
+          "returns": "转义后的字符串",
+          "examples": [
+            "(svg:escape \\\"立管&DN50\\\") => \\\"立管&amp;DN50\\\""
+          ],
+          "dependencies": []
+        },
         {
           "name": "svg:export",
           "original_name": "svg:export",
           "file": "svg/export.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": [
+            "pickset:*",
+            "entity:*",
+            "curve:*",
+            "color:*",
+            "text:*",
+            "block:*",
+            "string:*",
+            "m:*"
+          ]
+        },
+        {
+          "name": "svg:hatch-paths",
+          "original_name": "svg:hatch-paths",
+          "file": "svg/hatch-svg.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "svg:hatch->svg",
+          "original_name": "svg:hatch->svg",
+          "file": "svg/hatch-svg.lsp",
           "params": [
-            "ss",
+            "ent",
+            "ctx"
+          ],
+          "locals": [
+            "loops",
+            "d",
+            "color",
+            "solid",
+            "part",
+            "tol"
+          ],
+          "description": "将 HATCH 转为 SVG path 元素，实体填充用 fill，图案填充输出边界轮廓。",
+          "returns": "SVG 元素字符串列表，失败返回 nil",
+          "examples": [
+            "(svg:hatch->svg (car (entsel)) ctx)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:insert->svg",
+          "original_name": "svg:insert->svg",
+          "file": "svg/insert-svg.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "svg:line->svg",
+          "original_name": "svg:line->svg",
+          "file": "svg/line-svg.lsp",
+          "params": [
+            "ent",
+            "ctx"
+          ],
+          "locals": [
+            "typ",
+            "pts",
+            "closed",
+            "raw",
+            "fl",
+            "tol",
+            "p1",
+            "p2"
+          ],
+          "description": "将 LINE/LWPOLYLINE/POLYLINE 转为 SVG polyline 元素，含凸度圆弧离散。",
+          "returns": "SVG 元素字符串列表，失败返回 nil",
+          "examples": [
+            "(svg:line->svg (car (entsel)) ctx)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:line-width",
+          "original_name": "svg:line-width",
+          "file": "svg/line-width.lsp",
+          "params": [
+            "ent"
+          ],
+          "locals": [
+            "lw",
+            "cw",
+            "typ"
+          ],
+          "description": "获取图元的 SVG 线宽，多段线优先常量宽度 43，其次线宽 370，默认 1。",
+          "returns": "数值线宽",
+          "examples": [
+            "(svg:line-width (car (entsel)))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:num",
+          "original_name": "svg:num",
+          "file": "svg/num.lsp",
+          "params": [
+            "x"
+          ],
+          "locals": [
+            "s"
+          ],
+          "description": "将数值格式化为 SVG 坐标字符串，最多保留 4 位小数并去除尾部 0。",
+          "returns": "格式化后的数字字符串",
+          "examples": [
+            "(svg:num 12.3400) => \\\"12.34\\\""
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:xy",
+          "original_name": "svg:xy",
+          "file": "svg/point-str.lsp",
+          "params": [
+            "pt",
+            "ctx"
+          ],
+          "locals": [
+            "p"
+          ],
+          "description": "将世界坐标点经变换矩阵与 viewBox 坐标变换为二维坐标表。",
+          "returns": "二维坐标表 (x y)",
+          "examples": [
+            "(svg:xy '(0 0 0) ctx)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:point-str",
+          "original_name": "svg:point-str",
+          "file": "svg/point-str.lsp",
+          "params": [
+            "pt",
+            "ctx"
+          ],
+          "locals": [
+            "p"
+          ],
+          "description": "将世界坐标点按变换矩阵和 viewBox 坐标变换为 \\\"x,y\\\" 字符串。",
+          "returns": "\\\"x,y\\\" 字符串",
+          "examples": [
+            "(svg:point-str '(0 0 0) ctx)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:points-str",
+          "original_name": "svg:points-str",
+          "file": "svg/point-str.lsp",
+          "params": [
+            "pts",
+            "ctx"
+          ],
+          "locals": [],
+          "description": "将点表转换为 SVG points 属性所需的空格分隔坐标字符串。",
+          "returns": "坐标字符串",
+          "examples": [
+            "(svg:points-str '((0 0) (1 1)) ctx)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:path-d",
+          "original_name": "svg:path-d",
+          "file": "svg/point-str.lsp",
+          "params": [
+            "pts",
+            "ctx",
+            "closed"
+          ],
+          "locals": [
+            "p",
+            "res"
+          ],
+          "description": "将点表转换为 SVG path 的 d 数据，closed 为真时追加 Z。",
+          "returns": "path 的 d 字符串",
+          "examples": [
+            "(svg:path-d '((0 0) (1 0) (1 1)) ctx nil)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:lwpl-verts",
+          "original_name": "svg:lwpl-verts",
+          "file": "svg/polyline-verts.lsp",
+          "params": [
+            "ent"
+          ],
+          "locals": [
+            "dxf",
+            "verts",
+            "cur",
+            "bulge",
+            "item"
+          ],
+          "description": "解析 LWPOLYLINE 的顶点及凸度，返回 ((点 凸度) ...) 列表。",
+          "returns": "顶点凸度列表",
+          "examples": [
+            "(svg:lwpl-verts (car (entsel)))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:pline-verts",
+          "original_name": "svg:pline-verts",
+          "file": "svg/polyline-verts.lsp",
+          "params": [
+            "ent"
+          ],
+          "locals": [
+            "e",
+            "item",
+            "dxf",
+            "p",
+            "bulge",
+            "verts"
+          ],
+          "description": "解析传统 POLYLINE 的 VERTEX 子图元，返回 ((点 凸度) ...) 列表。",
+          "returns": "顶点凸度列表",
+          "examples": [
+            "(svg:pline-verts (car (entsel)))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:replace-all",
+          "original_name": "svg:replace-all",
+          "file": "svg/replace-all.lsp",
+          "params": [
+            "old",
+            "new",
+            "str"
+          ],
+          "locals": [
+            "pos",
+            "len",
+            "res",
+            "found"
+          ],
+          "description": "将字符串 str 中所有 old 替换为 new，old 为空串时原样返回。",
+          "returns": "替换后的字符串",
+          "examples": [
+            "(svg:replace-all \\\"&\\\" \\\"&amp;\\\" \\\"A&B&C\\\") => \\\"A&amp;B&amp;C\\\""
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:stroke-style",
+          "original_name": "svg:stroke-style",
+          "file": "svg/stroke-style.lsp",
+          "params": [
+            "ent"
+          ],
+          "locals": [],
+          "description": "返回图元的 SVG 描边样式属性字符串，含 stroke 与 stroke-width。",
+          "returns": "属性字符串",
+          "examples": [
+            "(svg:stroke-style (car (entsel)))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:text->svg",
+          "original_name": "svg:text->svg",
+          "file": "svg/text-svg.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": []
+        },
+        {
+          "name": "svg:mt-text",
+          "original_name": "svg:mt-text",
+          "file": "svg/text-util.lsp",
+          "params": [
+            "ent"
+          ],
+          "locals": [
+            "dxf",
+            "parts"
+          ],
+          "description": "读取 MTEXT 的完整文本内容，合并所有组码 3 及组码 1。",
+          "returns": "原始 MTEXT 字符串",
+          "examples": [
+            "(svg:mt-text (car (entsel)))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:split-lines",
+          "original_name": "svg:split-lines",
+          "file": "svg/text-util.lsp",
+          "params": [
+            "str"
+          ],
+          "locals": [
+            "s",
+            "found",
+            "lines",
+            "pos"
+          ],
+          "description": "按换行符拆分字符串，返回行字符串列表。",
+          "returns": "字符串列表",
+          "examples": [
+            "(svg:split-lines \\\"a\\\\nb\\\") => (\\\"a\\\" \\\"b\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:write-file",
+          "original_name": "svg:write-file",
+          "file": "svg/write-file.lsp",
+          "params": [
+            "path",
+            "content"
+          ],
+          "locals": [
+            "stream",
+            "res",
+            "ok",
+            "f",
+            "asc",
+            "chars",
+            "c"
+          ],
+          "description": "以 UTF-8 编码将完整字符串写入文件，优先 ADODB.Stream，失败回退数字实体。",
+          "returns": "成功返回 t，失败返回 nil",
+          "examples": [
+            "(svg:write-file \\\"D:/tmp/a.svg\\\" \\\"<svg/>\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:xf-identity",
+          "original_name": "svg:xf-identity",
+          "file": "svg/xf.lsp",
+          "params": [],
+          "locals": [],
+          "description": "返回二维仿射变换单位矩阵 (m00 m01 m02 m10 m11 m12)。",
+          "returns": "六元素矩阵表",
+          "examples": [
+            "(svg:xf-identity) => (1.0 0.0 0.0 0.0 1.0 0.0)"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:xf-apply",
+          "original_name": "svg:xf-apply",
+          "file": "svg/xf.lsp",
+          "params": [
+            "pt",
+            "xf"
+          ],
+          "locals": [
+            "x",
+            "y",
+            "m"
+          ],
+          "description": "用二维仿射矩阵变换点，xf 为 nil 时按单位矩阵处理。",
+          "returns": "变换后的二维点表",
+          "examples": [
+            "(svg:xf-apply '(1.0 2.0 0.0) (svg:xf-identity))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:xf-compose",
+          "original_name": "svg:xf-compose",
+          "file": "svg/xf.lsp",
+          "params": [
+            "parent",
+            "child"
+          ],
+          "locals": [
+            "p",
+            "c"
+          ],
+          "description": "组合两个二维仿射矩阵，返回先施加 child 再施加 parent 的矩阵。",
+          "returns": "组合后的六元素矩阵表",
+          "examples": [
+            "(svg:xf-compose (svg:xf-identity) (svg:xf-identity))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:xf-child",
+          "original_name": "svg:xf-child",
+          "file": "svg/xf.lsp",
+          "params": [
+            "ins",
+            "sx",
+            "sy",
+            "ang",
+            "base"
+          ],
+          "locals": [
+            "c",
+            "s",
+            "bx",
+            "by",
+            "ix",
+            "iy",
+            "m00",
+            "m01",
+            "m10",
+            "m11"
+          ],
+          "description": "构造块参照的局部到父坐标系二维仿射矩阵。",
+          "returns": "六元素矩阵表",
+          "examples": [
+            "(svg:xf-child '(0 0 0) 1.0 1.0 0.0 '(0 0 0))"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:xf-scale",
+          "original_name": "svg:xf-scale",
+          "file": "svg/xf.lsp",
+          "params": [
+            "xf"
+          ],
+          "locals": [
+            "d"
+          ],
+          "description": "返回二维仿射矩阵的等效缩放比例（面积比例平方根）。",
+          "returns": "缩放比例数值",
+          "examples": [
+            "(svg:xf-scale (svg:xf-identity)) => 1.0"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "svg:xf-angle",
+          "original_name": "svg:xf-angle",
+          "file": "svg/xf.lsp",
+          "params": [
+            "xf"
+          ],
+          "locals": [],
+          "description": "返回二维仿射矩阵的旋转角（弧度），xf 为 nil 时返回 0。",
+          "returns": "弧度角",
+          "examples": [
+            "(svg:xf-angle (svg:xf-identity)) => 0.0"
+          ],
+          "dependencies": []
+        }
+      ]
+    },
+    "sync": {
+      "description": "函数库同步（gitee/github 与最终用户服务器间）相关函数说明。使用 (require 'sync:*)",
+      "count": 15,
+      "functions": [
+        {
+          "name": "sync:apply-diff",
+          "original_name": "sync:apply-diff",
+          "file": "sync/apply-diff.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": [
+            "help:* sync:*"
+          ]
+        },
+        {
+          "name": "sync:checksum",
+          "original_name": "sync:checksum",
+          "file": "sync/checksum.lsp",
+          "params": [
+            "text"
+          ],
+          "locals": [
+            "data",
+            "h1",
+            "h2",
+            "cp",
+            "hex",
+            "out",
+            "v",
+            "i"
+          ],
+          "description": "计算字符串内容的稳定 8 位十六进制同步校验和（不依赖网络）。",
+          "returns": "8 位十六进制字符串；text 不是字符串时返回 nil",
+          "examples": [
+            "(sync:checksum \\\"(defun m:gcd (a b) ...)\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "sync:diff",
+          "original_name": "sync:diff",
+          "file": "sync/diff.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": [
+            "help:* sync:*"
+          ]
+        },
+        {
+          "name": "sync:fetch",
+          "original_name": "sync:fetch",
+          "file": "sync/fetch.lsp",
+          "params": [
+            "uri",
+            "dest"
+          ],
+          "locals": [
+            "resp",
+            "parent",
+            "tmp",
+            "ok",
+            "mode",
+            "fp"
+          ],
+          "description": "从 URI 下载文本内容并原子写入 dest（先写 .part 再替换）。",
+          "returns": "dest 路径；参数非法或下载失败返回 nil",
+          "examples": [
+            "(sync:fetch \\\"https://gitee.com/atlisp/atlisp-lib/raw/main/src/m/gcd.lsp\\\" \\\"m/gcd.lsp\\\")"
+          ],
+          "dependencies": [
+            "net:* sync:*"
+          ]
+        },
+        {
+          "name": "sync:function-path",
+          "original_name": "sync:function-path",
+          "file": "sync/function-path.lsp",
+          "params": [
+            "name"
+          ],
+          "locals": [
+            "s",
+            "pos",
+            "ns",
+            "fn"
+          ],
+          "description": "把函数名（如 string:split）转换为仓库内源文件相对路径。",
+          "returns": "字符串 - 形如 src/string/split.lsp；参数非法返回 nil",
+          "examples": [
+            "(sync:function-path \\\"string:split\\\") => \\\"src/string/split.lsp\\\""
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "sync:list-files",
+          "original_name": "sync:list-files",
+          "file": "sync/list-files.lsp",
+          "params": [
+            "root"
+          ],
+          "locals": [
+            "sep",
+            "queue",
+            "item",
+            "dir",
+            "rel",
+            "name",
+            "found",
+            "seen",
+            "full"
+          ],
+          "description": "递归列出目录下所有 .lsp 文件，返回相对 root 的路径（统一用 / 分隔）。",
+          "returns": "相对路径字符串列表（按路径排序）；目录无效或无文件返回 nil",
+          "examples": [
+            "(sync:list-files \\\"src/string\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "sync:manifest-json",
+          "original_name": "sync:manifest-json",
+          "file": "sync/manifest-json.lsp",
+          "params": [
+            "root"
+          ],
+          "locals": [
+            "data"
+          ],
+          "description": "扫描目录生成函数同步清单并编码为 JSON 字符串，供同步端发布/比对。",
+          "returns": "JSON 字符串；目录无效时返回 nil",
+          "examples": [
+            "(sync:manifest-json \\\"src/string\\\")"
+          ],
+          "dependencies": [
+            "sync:* json:*"
+          ]
+        },
+        {
+          "name": "sync:manifest",
+          "original_name": "sync:manifest",
+          "file": "sync/manifest.lsp",
+          "params": [
+            "root"
+          ],
+          "locals": [
+            "files",
+            "full",
+            "content",
+            "fp",
+            "line",
+            "lines",
+            "entries",
+            "size"
+          ],
+          "description": "递归扫描目录下 .lsp 文件，生成函数同步清单（相对路径/校验和/大小）。",
+          "returns": "清单 alist（schema/count/entries）；目录无效返回 nil",
+          "examples": [
+            "(sync:manifest \\\"src/string\\\")"
+          ],
+          "dependencies": [
+            "sync:* string:*"
+          ]
+        },
+        {
+          "name": "sync:mkdirs",
+          "original_name": "sync:mkdirs",
+          "file": "sync/mkdirs.lsp",
+          "params": [
+            "dir"
+          ],
+          "locals": [
+            "clean",
+            "i",
+            "last-pos",
+            "parent",
+            "res",
+            "err"
+          ],
+          "description": "递归创建目录，父目录不存在时逐级创建。",
+          "returns": "T - 目录已存在或创建成功；nil - 参数无效或创建失败",
+          "examples": [
+            "(sync:mkdirs \\\"D:/atlisp/src/string\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "sync:parse-manifest",
+          "original_name": "sync:parse-manifest",
+          "file": "sync/parse-manifest.lsp",
+          "params": [
+            "data"
+          ],
+          "locals": [
+            "obj",
+            "schema",
+            "entries",
+            "out",
+            "e",
+            "path",
+            "hash",
+            "ok"
+          ],
+          "description": "解析并校验同步清单（JSON 字符串或已解码 alist），返回规范化清单。",
+          "returns": "规范化清单 alist；非法或 schema 不匹配返回 nil",
+          "examples": [
+            "(sync:parse-manifest (sync:manifest-json \\\"src/string\\\"))"
+          ],
+          "dependencies": [
+            "help:* json:*"
+          ]
+        },
+        {
+          "name": "sync:path-join",
+          "original_name": "sync:path-join",
+          "file": "sync/path-join.lsp",
+          "params": [
+            "root",
+            "rel"
+          ],
+          "locals": [
+            "sep"
+          ],
+          "description": "把同步清单里的相对路径拼到本地根目录，拒绝绝对路径和 .. 穿越。",
+          "returns": "本地完整路径字符串；参数非法或不安全返回 nil",
+          "examples": [
+            "(sync:path-join \\\"/tmp/src\\\" \\\"string/split.lsp\\\")"
+          ],
+          "dependencies": []
+        },
+        {
+          "name": "sync:pull",
+          "original_name": "sync:pull",
+          "file": "sync/pull.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": [
+            "help:* net:* sync:*"
+          ]
+        },
+        {
+          "name": "sync:readme",
+          "original_name": "sync:readme",
+          "file": "sync/readme.lsp",
+          "params": [],
+          "locals": [],
+          "description": "函数库同步（gitee/github 与最终用户服务器间）相关函数说明。使用 (require 'sync:*)",
+          "returns": "nil",
+          "examples": [
+            "(sync:readme)"
+          ],
+          "dependencies": [
+            "sync:*"
+          ]
+        },
+        {
+          "name": "sync:source-url",
+          "original_name": "sync:source-url",
+          "file": "sync/source-url.lsp",
+          "params": [
+            "provider",
+            "repo",
+            "branch",
             "path"
           ],
           "locals": [
-            "i",
-            "out",
-            "lst-ss",
-            "color",
-            "w",
-            "h",
-            "ox",
-            "oy"
+            "pv",
+            "rp",
+            "br",
+            "pt"
           ],
-          "description": "将选择的图元生成SVG, ss 选择集,path 输出文件路径。当前只支持二维多段线和线段",
-          "returns": "",
+          "description": "构造 gitee/github 原始文件下载地址（用于按函数文件增量同步）。\nbranch 为空时默认 main；path 为仓库内相对路径（如 src/string/split.lsp）。",
+          "returns": "URL 字符串；provider/repo/path 非法返回 nil",
           "examples": [
-            "(svg:export (ssget) \\\"C:/example.svg\\\")"
+            "(sync:source-url \\\"gitee\\\" \\\"atlisp/atlisp-lib\\\" \\\"main\\\" \\\"src/string/split.lsp\\\")"
           ],
           "dependencies": []
+        },
+        {
+          "name": "sync:sync-dir",
+          "original_name": "sync:sync-dir",
+          "file": "sync/sync-dir.lsp",
+          "params": [],
+          "locals": [],
+          "description": "",
+          "returns": "",
+          "examples": [],
+          "dependencies": [
+            "help:* sync:*"
+          ]
         }
       ]
     },
@@ -18098,6 +19877,398 @@
       "examples": [],
       "dependencies": []
     },
+    "docdb:build": {
+      "name": "docdb:build",
+      "original_name": "docdb:build",
+      "file": "docdb/build.lsp",
+      "params": [
+        "root",
+        "version",
+        "source"
+      ],
+      "locals": [
+        "records",
+        "ver",
+        "src"
+      ],
+      "description": "扫描目录树生成文档数据库 alist（schema/version/source/count/records）。",
+      "returns": "文档数据库 alist；目录下无有效函数时返回 nil",
+      "examples": [
+        "(docdb:build \\\"src/help\\\" \\\"1.0.0\\\")"
+      ],
+      "dependencies": [
+        "docdb:*"
+      ]
+    },
+    "docdb:from-dir": {
+      "name": "docdb:from-dir",
+      "original_name": "docdb:from-dir",
+      "file": "docdb/from-dir.lsp",
+      "params": [
+        "dir"
+      ],
+      "locals": [
+        "entries"
+      ],
+      "description": "扫描单个目录（不递归）下 .lsp 文件并生成文档记录列表（按函数名排序）。",
+      "returns": "文档记录列表；目录不存在或无有效函数时返回 nil",
+      "examples": [
+        "(docdb:from-dir \\\"src/string\\\")"
+      ],
+      "dependencies": [
+        "help:* docdb:*"
+      ]
+    },
+    "docdb:from-entries": {
+      "name": "docdb:from-entries",
+      "original_name": "docdb:from-entries",
+      "file": "docdb/from-entries.lsp",
+      "params": [
+        "entries"
+      ],
+      "locals": [
+        "res",
+        "seen",
+        "rec",
+        "key",
+        "recs"
+      ],
+      "description": "将帮助条目列表规范化为按函数名排序、去重的文档记录列表。",
+      "returns": "文档记录列表；无有效条目返回 nil",
+      "examples": [
+        "(docdb:from-entries (list (help:from-file \\\"src/string/split.lsp\\\")))"
+      ],
+      "dependencies": [
+        "help:* docdb:*"
+      ]
+    },
+    "docdb:from-tree": {
+      "name": "docdb:from-tree",
+      "original_name": "docdb:from-tree",
+      "file": "docdb/from-tree.lsp",
+      "params": [
+        "root"
+      ],
+      "locals": [
+        "files",
+        "entries",
+        "f"
+      ],
+      "description": "递归扫描目录树下所有 .lsp 文件并生成文档记录列表（按函数名排序）。",
+      "returns": "文档记录列表；目录不存在或无有效函数时返回 nil",
+      "examples": [
+        "(docdb:from-tree \\\"src/help\\\")"
+      ],
+      "dependencies": [
+        "help:* docdb:*"
+      ]
+    },
+    "docdb:get": {
+      "name": "docdb:get",
+      "original_name": "docdb:get",
+      "file": "docdb/get.lsp",
+      "params": [
+        "db",
+        "name"
+      ],
+      "locals": [
+        "records",
+        "target",
+        "rec",
+        "rname",
+        "found"
+      ],
+      "description": "在文档数据库中按函数名精确查找记录（不区分大小写）。",
+      "returns": "文档记录 alist；未找到或参数无效返回 nil",
+      "examples": [
+        "(docdb:get db \\\"string:split\\\")"
+      ],
+      "dependencies": [
+        "help:* docdb:*"
+      ]
+    },
+    "docdb:join-text": {
+      "name": "docdb:join-text",
+      "original_name": "docdb:join-text",
+      "file": "docdb/join-text.lsp",
+      "params": [
+        "lst",
+        "sep"
+      ],
+      "locals": [
+        "parts",
+        "item"
+      ],
+      "description": "将列表元素转为字符串并用 sep 连接（跳过 nil）。",
+      "returns": "字符串；空表返回空串",
+      "examples": [
+        "(docdb:join-text '(\\\"a\\\" \\\"b\\\") \\\" \\\") => \\\"a b\\\""
+      ],
+      "dependencies": [
+        "string:*"
+      ]
+    },
+    "docdb:list-files": {
+      "name": "docdb:list-files",
+      "original_name": "docdb:list-files",
+      "file": "docdb/list-files.lsp",
+      "params": [
+        "root"
+      ],
+      "locals": [
+        "sep",
+        "queue",
+        "dir",
+        "name",
+        "found",
+        "seen"
+      ],
+      "description": "递归列出目录下所有 .lsp 文件完整路径（按路径排序）。",
+      "returns": "文件路径列表；目录不存在或没有 .lsp 文件时返回 nil",
+      "examples": [
+        "(docdb:list-files \\\"src/help\\\")"
+      ],
+      "dependencies": []
+    },
+    "docdb:load": {
+      "name": "docdb:load",
+      "original_name": "docdb:load",
+      "file": "docdb/load.lsp",
+      "params": [
+        "path"
+      ],
+      "locals": [
+        "fp",
+        "line",
+        "lines",
+        "content",
+        "data"
+      ],
+      "description": "读取文档数据库 JSON 文件并解析为 alist（校验 schema 标记）。",
+      "returns": "文档数据库 alist；文件不存在、解析失败或 schema 不匹配返回 nil",
+      "examples": [
+        "(docdb:load \\\"docs-db.json\\\")"
+      ],
+      "dependencies": [
+        "help:* json:* string:*"
+      ]
+    },
+    "docdb:query": {
+      "name": "docdb:query",
+      "original_name": "docdb:query",
+      "file": "docdb/query.lsp",
+      "params": [
+        "db",
+        "keyword",
+        "namespace"
+      ],
+      "locals": [
+        "records",
+        "res",
+        "rec",
+        "ns",
+        "kw",
+        "ns-key",
+        "rns"
+      ],
+      "description": "在文档数据库中按关键字与命名空间过滤检索（不区分大小写，保留记录顺序）。",
+      "returns": "匹配的文档记录列表；无匹配或数据库无效返回 nil",
+      "examples": [
+        "(docdb:query db \\\"split\\\" \\\"string\\\")"
+      ],
+      "dependencies": [
+        "help:* docdb:*"
+      ]
+    },
+    "docdb:readme": {
+      "name": "docdb:readme",
+      "original_name": "docdb:readme",
+      "file": "docdb/readme.lsp",
+      "params": [],
+      "locals": [],
+      "description": "文档数据库：从 .lsp 源码自动生成 JSON/SQL 文档数据库并支持检索统计。",
+      "returns": "nil",
+      "examples": [
+        "(docdb:readme)"
+      ],
+      "dependencies": []
+    },
+    "docdb:record": {
+      "name": "docdb:record",
+      "original_name": "docdb:record",
+      "file": "docdb/record.lsp",
+      "params": [
+        "entry"
+      ],
+      "locals": [
+        "name",
+        "ns",
+        "pos",
+        "params",
+        "locals",
+        "desc",
+        "ret",
+        "examples",
+        "file",
+        "usage"
+      ],
+      "description": "将帮助条目规范化为文档数据库记录（补充命名空间与用法字段）。",
+      "returns": "文档记录 alist；缺少有效函数名时返回 nil",
+      "examples": [
+        "(docdb:record (help:from-file \\\"src/string/split.lsp\\\"))"
+      ],
+      "dependencies": [
+        "help:*"
+      ]
+    },
+    "docdb:record-text": {
+      "name": "docdb:record-text",
+      "original_name": "docdb:record-text",
+      "file": "docdb/record-text.lsp",
+      "params": [
+        "rec"
+      ],
+      "locals": [
+        "parts",
+        "val"
+      ],
+      "description": "拼接记录的可检索字段文本（名称、命名空间、用法、说明、返回、参数、示例、文件）。",
+      "returns": "字符串；无效记录返回空串",
+      "examples": [
+        "(docdb:record-text rec)"
+      ],
+      "dependencies": [
+        "help:* string:*"
+      ]
+    },
+    "docdb:records": {
+      "name": "docdb:records",
+      "original_name": "docdb:records",
+      "file": "docdb/records.lsp",
+      "params": [
+        "db"
+      ],
+      "locals": [],
+      "description": "从文档数据库 alist 或记录列表中提取文档记录列表。",
+      "returns": "文档记录列表；无效输入返回 nil",
+      "examples": [
+        "(docdb:records db)"
+      ],
+      "dependencies": [
+        "help:*"
+      ]
+    },
+    "docdb:save": {
+      "name": "docdb:save",
+      "original_name": "docdb:save",
+      "file": "docdb/save.lsp",
+      "params": [
+        "db",
+        "path",
+        "format"
+      ],
+      "locals": [
+        "fmt",
+        "data",
+        "fp",
+        "mode"
+      ],
+      "description": "将文档数据库保存到文件：默认 JSON，format 为 \\\"sql\\\" 时导出 SQL 脚本。",
+      "returns": "保存的文件路径；参数无效或写入失败返回 nil",
+      "examples": [
+        "(docdb:save (docdb:build \\\"src/help\\\") \\\"docs-db.json\\\")"
+      ],
+      "dependencies": [
+        "docdb:* json:* string:*"
+      ]
+    },
+    "docdb:sql": {
+      "name": "docdb:sql",
+      "original_name": "docdb:sql",
+      "file": "docdb/sql.lsp",
+      "params": [
+        "db"
+      ],
+      "locals": [
+        "records",
+        "lines",
+        "header",
+        "rec"
+      ],
+      "description": "将文档数据库导出为 SQLite/PostgreSQL 兼容的建表与插入脚本。",
+      "returns": "SQL 字符串；数据库无记录时返回 nil",
+      "examples": [
+        "(docdb:sql (docdb:build \\\"src/help\\\"))"
+      ],
+      "dependencies": [
+        "help:* docdb:* string:*"
+      ]
+    },
+    "docdb:sql-escape": {
+      "name": "docdb:sql-escape",
+      "original_name": "docdb:sql-escape",
+      "file": "docdb/sql-escape.lsp",
+      "params": [
+        "str"
+      ],
+      "locals": [
+        "s"
+      ],
+      "description": "转义 SQL 字符串字面量中的单引号（' -> ''）。",
+      "returns": "转义后的字符串；非字符串按空串处理",
+      "examples": [
+        "(docdb:sql-escape \\\"it's\\\") => \\\"it''s\\\""
+      ],
+      "dependencies": [
+        "string:*"
+      ]
+    },
+    "docdb:sql-quote": {
+      "name": "docdb:sql-quote",
+      "original_name": "docdb:sql-quote",
+      "file": "docdb/sql-quote.lsp",
+      "params": [
+        "value"
+      ],
+      "locals": [
+        "s"
+      ],
+      "description": "将值格式化为 SQL 字面量（字符串加单引号并转义，nil 为 NULL）。",
+      "returns": "SQL 字面量字符串",
+      "examples": [
+        "(docdb:sql-quote \\\"it's\\\") => \\\"'it''s'\\\""
+      ],
+      "dependencies": [
+        "docdb:*"
+      ]
+    },
+    "docdb:stats": {
+      "name": "docdb:stats",
+      "original_name": "docdb:stats",
+      "file": "docdb/stats.lsp",
+      "params": [
+        "db"
+      ],
+      "locals": [
+        "records",
+        "total",
+        "documented",
+        "counts",
+        "rec",
+        "ns",
+        "desc",
+        "found",
+        "pair"
+      ],
+      "description": "统计文档数据库记录数、有说明文档数及按命名空间分布。",
+      "returns": "统计 alist（total/documented/undocumented/namespaces）；无记录返回 nil",
+      "examples": [
+        "(docdb:stats (docdb:build \\\"src/help\\\"))"
+      ],
+      "dependencies": [
+        "help:* docdb:*"
+      ]
+    },
     "entity:activedimstyle": {
       "name": "entity:activedimstyle",
       "original_name": "entity:activedimstyle",
@@ -21418,6 +23589,254 @@
       "examples": [],
       "dependencies": []
     },
+    "help:escape-html": {
+      "name": "help:escape-html",
+      "original_name": "help:escape-html",
+      "file": "help/escape-html.lsp",
+      "params": [
+        "str"
+      ],
+      "locals": [
+        "s"
+      ],
+      "description": "转义 HTML 特殊字符（& < > \\\" '）。",
+      "returns": "转义后的字符串；输入非字符串返回空串",
+      "examples": [
+        "(help:escape-html \\\"<a&b>\\\") => \\\"&lt;a&amp;b&gt;\\\""
+      ],
+      "dependencies": [
+        "string:*"
+      ]
+    },
+    "help:field": {
+      "name": "help:field",
+      "original_name": "help:field",
+      "file": "help/field.lsp",
+      "params": [
+        "entry",
+        "key"
+      ],
+      "locals": [
+        "k",
+        "found",
+        "pair",
+        "pk"
+      ],
+      "description": "读取帮助条目 alist 中的字段，键可为字符串或符号（忽略大小写）。",
+      "returns": "字段值；条目或键非法时返回 nil",
+      "examples": [
+        "(help:field (help:from-file \\\"src/string/split.lsp\\\") \\\"name\\\")"
+      ],
+      "dependencies": []
+    },
+    "help:format-html": {
+      "name": "help:format-html",
+      "original_name": "help:format-html",
+      "file": "help/format-html.lsp",
+      "params": [
+        "entry"
+      ],
+      "locals": [
+        "name",
+        "usage",
+        "desc",
+        "ret",
+        "examples",
+        "lines",
+        "ex-text"
+      ],
+      "description": "将帮助条目渲染为 HTML 片段渠道输出（帮助文档/Web 页面）。",
+      "returns": "字符串；无效条目返回 nil",
+      "examples": [
+        "(help:format-html (help:from-file \\\"src/string/split.lsp\\\"))"
+      ],
+      "dependencies": [
+        "string:*"
+      ]
+    },
+    "help:format-json": {
+      "name": "help:format-json",
+      "original_name": "help:format-json",
+      "file": "help/format-json.lsp",
+      "params": [
+        "entry"
+      ],
+      "locals": [],
+      "description": "将帮助条目渲染为 JSON 渠道输出（IDE/LSP/MCP/Agent 消费）。",
+      "returns": "JSON 字符串；无效条目返回 nil",
+      "examples": [
+        "(help:format-json (help:from-file \\\"src/string/split.lsp\\\"))"
+      ],
+      "dependencies": [
+        "json:*"
+      ]
+    },
+    "help:format-markdown": {
+      "name": "help:format-markdown",
+      "original_name": "help:format-markdown",
+      "file": "help/format-markdown.lsp",
+      "params": [
+        "entry"
+      ],
+      "locals": [
+        "name",
+        "usage",
+        "desc",
+        "ret",
+        "examples",
+        "lines",
+        "ex"
+      ],
+      "description": "将帮助条目渲染为 Markdown 渠道输出（文档站点/README）。",
+      "returns": "字符串；无效条目返回 nil",
+      "examples": [
+        "(help:format-markdown (help:from-file \\\"src/string/split.lsp\\\"))"
+      ],
+      "dependencies": [
+        "string:*"
+      ]
+    },
+    "help:format-text": {
+      "name": "help:format-text",
+      "original_name": "help:format-text",
+      "file": "help/format-text.lsp",
+      "params": [
+        "entry"
+      ],
+      "locals": [
+        "usage",
+        "desc",
+        "ret",
+        "examples",
+        "lines"
+      ],
+      "description": "将帮助条目渲染为命令行纯文本渠道输出。",
+      "returns": "字符串；无效条目返回 nil",
+      "examples": [
+        "(help:format-text (help:from-file \\\"src/string/split.lsp\\\"))"
+      ],
+      "dependencies": [
+        "string:*"
+      ]
+    },
+    "help:from-dir": {
+      "name": "help:from-dir",
+      "original_name": "help:from-dir",
+      "file": "help/from-dir.lsp",
+      "params": [
+        "dir"
+      ],
+      "locals": [
+        "sep",
+        "files",
+        "ch"
+      ],
+      "description": "扫描目录下所有 .lsp 文件并生成帮助条目列表（按文件名排序）。",
+      "returns": "帮助条目列表；目录不存在时返回 nil",
+      "examples": [
+        "(help:from-dir \\\"src/string\\\")"
+      ],
+      "dependencies": []
+    },
+    "help:from-file": {
+      "name": "help:from-file",
+      "original_name": "help:from-file",
+      "file": "help/from-file.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": [
+        "string:*"
+      ]
+    },
+    "help:read-defun": {
+      "name": "help:read-defun",
+      "original_name": "help:read-defun",
+      "file": "help/read-defun.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "help:readme": {
+      "name": "help:readme",
+      "original_name": "help:readme",
+      "file": "help/readme.lsp",
+      "params": [],
+      "locals": [],
+      "description": "帮助系统（多渠道）：从 .lsp 源码 docstring 生成条目，并渲染为 text/markdown/html/json。",
+      "returns": "nil",
+      "examples": [
+        "(help:readme)"
+      ],
+      "dependencies": []
+    },
+    "help:render": {
+      "name": "help:render",
+      "original_name": "help:render",
+      "file": "help/render.lsp",
+      "params": [
+        "entry",
+        "channel"
+      ],
+      "locals": [
+        "ch"
+      ],
+      "description": "按渠道渲染帮助条目，支持 text/markdown/html/json 及常见别名。",
+      "returns": "渲染后的字符串；未知渠道或无效条目返回 nil",
+      "examples": [
+        "(help:render (help:from-file \\\"src/string/split.lsp\\\") \\\"markdown\\\")"
+      ],
+      "dependencies": []
+    },
+    "help:search": {
+      "name": "help:search",
+      "original_name": "help:search",
+      "file": "help/search.lsp",
+      "params": [
+        "entries",
+        "keyword"
+      ],
+      "locals": [
+        "kw",
+        "res",
+        "entry",
+        "key",
+        "val",
+        "v",
+        "hay"
+      ],
+      "description": "在帮助条目列表中按关键字检索名称、参数、说明、返回值和示例（不区分大小写）。",
+      "returns": "匹配的帮助条目列表（保留原顺序）",
+      "examples": [
+        "(help:search (help:from-dir \\\"src/string\\\") \\\"split\\\")"
+      ],
+      "dependencies": []
+    },
+    "help:usage": {
+      "name": "help:usage",
+      "original_name": "help:usage",
+      "file": "help/usage.lsp",
+      "params": [
+        "entry"
+      ],
+      "locals": [
+        "name",
+        "params"
+      ],
+      "description": "生成函数用法行，如 (string:split str separator)。",
+      "returns": "字符串；缺少函数名时返回 nil",
+      "examples": [
+        "(help:usage (help:from-file \\\"src/string/split.lsp\\\"))"
+      ],
+      "dependencies": [
+        "string:*"
+      ]
+    },
     "iconv:code": {
       "name": "iconv:code",
       "original_name": "iconv:code",
@@ -23578,6 +25997,153 @@
       "returns": "list",
       "examples": [],
       "dependencies": []
+    },
+    "lsp:capabilities": {
+      "name": "lsp:capabilities",
+      "original_name": "lsp:capabilities",
+      "file": "lsp/capabilities.lsp",
+      "params": [],
+      "locals": [],
+      "description": "生成 @lisp 语言服务的 LSP ServerCapabilities 关联表。",
+      "returns": "ServerCapabilities 关联表",
+      "examples": [
+        "(lsp:capabilities)"
+      ],
+      "dependencies": []
+    },
+    "lsp:completion-item": {
+      "name": "lsp:completion-item",
+      "original_name": "lsp:completion-item",
+      "file": "lsp/completion-item.lsp",
+      "params": [
+        "entry"
+      ],
+      "locals": [
+        "name",
+        "usage",
+        "doc"
+      ],
+      "description": "将帮助条目转换为 LSP CompletionItem（kind=3 函数），供编辑器补全使用。",
+      "returns": "CompletionItem 关联表；无效条目返回 nil",
+      "examples": [
+        "(lsp:completion-item (help:from-file \\\"src/string/split.lsp\\\"))"
+      ],
+      "dependencies": [
+        "help:*"
+      ]
+    },
+    "lsp:completion-items": {
+      "name": "lsp:completion-items",
+      "original_name": "lsp:completion-items",
+      "file": "lsp/completion-items.lsp",
+      "params": [
+        "entries"
+      ],
+      "locals": [
+        "res",
+        "item"
+      ],
+      "description": "将帮助条目列表批量转换为 LSP CompletionItem 列表（跳过无效条目）。",
+      "returns": "CompletionItem 列表；无有效条目返回 nil",
+      "examples": [
+        "(lsp:completion-items (help:from-dir \\\"src/string\\\"))"
+      ],
+      "dependencies": [
+        "lsp:*"
+      ]
+    },
+    "lsp:hover": {
+      "name": "lsp:hover",
+      "original_name": "lsp:hover",
+      "file": "lsp/hover.lsp",
+      "params": [
+        "entry"
+      ],
+      "locals": [
+        "doc"
+      ],
+      "description": "将帮助条目转换为 LSP Hover（Markdown MarkupContent），供悬停提示使用。",
+      "returns": "Hover 关联表；无效条目返回 nil",
+      "examples": [
+        "(lsp:hover (help:from-file \\\"src/string/split.lsp\\\"))"
+      ],
+      "dependencies": [
+        "help:*"
+      ]
+    },
+    "lsp:initialize-result": {
+      "name": "lsp:initialize-result",
+      "original_name": "lsp:initialize-result",
+      "file": "lsp/initialize-result.lsp",
+      "params": [
+        "version"
+      ],
+      "locals": [
+        "ver"
+      ],
+      "description": "生成 LSP initialize 响应结果（capabilities + serverInfo），version 为空用 1.0.0。",
+      "returns": "InitializeResult 关联表",
+      "examples": [
+        "(lsp:initialize-result \\\"1.2.0\\\")"
+      ],
+      "dependencies": [
+        "lsp:*"
+      ]
+    },
+    "lsp:manifest": {
+      "name": "lsp:manifest",
+      "original_name": "lsp:manifest",
+      "file": "lsp/manifest.lsp",
+      "params": [
+        "dir",
+        "version"
+      ],
+      "locals": [
+        "entries",
+        "items",
+        "ver"
+      ],
+      "description": "扫描目录生成编辑器语言服务清单（initializeResult + completions + entries）。",
+      "returns": "LSP 清单关联表；目录下无有效函数时返回 nil",
+      "examples": [
+        "(lsp:manifest \\\"src/string\\\" \\\"1.0.0\\\")"
+      ],
+      "dependencies": [
+        "help:* lsp:*"
+      ]
+    },
+    "lsp:manifest-json": {
+      "name": "lsp:manifest-json",
+      "original_name": "lsp:manifest-json",
+      "file": "lsp/manifest-json.lsp",
+      "params": [
+        "dir",
+        "version"
+      ],
+      "locals": [
+        "data"
+      ],
+      "description": "扫描目录并将 LSP 清单编码为 JSON 字符串，供编辑器/语言服务直接读取。",
+      "returns": "JSON 字符串；目录下无有效函数时返回 nil",
+      "examples": [
+        "(lsp:manifest-json \\\"src/string\\\" \\\"1.0.0\\\")"
+      ],
+      "dependencies": [
+        "json:* lsp:*"
+      ]
+    },
+    "lsp:signature-help": {
+      "name": "lsp:signature-help",
+      "original_name": "lsp:signature-help",
+      "file": "lsp/signature-help.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": [
+        "help:*"
+      ]
     },
     "m:acos": {
       "name": "m:acos",
@@ -27125,30 +29691,998 @@
       ],
       "dependencies": []
     },
+    "svg:arc-points": {
+      "name": "svg:arc-points",
+      "original_name": "svg:arc-points",
+      "file": "svg/curve-util.lsp",
+      "params": [
+        "cen",
+        "rad",
+        "a1",
+        "a2",
+        "ccw",
+        "tol"
+      ],
+      "locals": [
+        "sweep",
+        "n",
+        "i",
+        "ang",
+        "pts",
+        "cx",
+        "cy"
+      ],
+      "description": "按容差对圆弧采样，返回从起点到终点的二维点表。",
+      "returns": "二维点表",
+      "examples": [
+        "(svg:arc-points '(0 0 0) 10.0 0.0 (/ pi 2) T 0.5)"
+      ],
+      "dependencies": []
+    },
+    "svg:bulge-points": {
+      "name": "svg:bulge-points",
+      "original_name": "svg:bulge-points",
+      "file": "svg/curve-util.lsp",
+      "params": [
+        "p1",
+        "p2",
+        "bulge",
+        "tol"
+      ],
+      "locals": [
+        "cen",
+        "rad",
+        "a1",
+        "sweep",
+        "n",
+        "i",
+        "ang",
+        "pts",
+        "pt1",
+        "pt2"
+      ],
+      "description": "将两点及凸度表示的圆弧离散为点表，凸度为 0 时返回直线段。",
+      "returns": "二维点表",
+      "examples": [
+        "(svg:bulge-points '(0 0) '(10 0) 1.0 0.5)"
+      ],
+      "dependencies": []
+    },
+    "svg:circle->svg": {
+      "name": "svg:circle->svg",
+      "original_name": "svg:circle->svg",
+      "file": "svg/circle-svg.lsp",
+      "params": [
+        "ent",
+        "ctx"
+      ],
+      "locals": [
+        "cen",
+        "r",
+        "sf",
+        "p",
+        "rr"
+      ],
+      "description": "将 CIRCLE 转为 SVG circle 元素。",
+      "returns": "SVG 元素字符串列表，失败返回 nil",
+      "examples": [
+        "(svg:circle->svg (car (entsel)) ctx)"
+      ],
+      "dependencies": []
+    },
+    "svg:color": {
+      "name": "svg:color",
+      "original_name": "svg:color",
+      "file": "svg/color.lsp",
+      "params": [
+        "ent"
+      ],
+      "locals": [
+        "tc",
+        "aci",
+        "rgb"
+      ],
+      "description": "获取图元的 SVG 颜色，优先真彩色组码 420，其次 ACI/图层色，默认黑色。",
+      "returns": "CSS 颜色字符串，如 \\\"#000000\\\"",
+      "examples": [
+        "(svg:color (car (entsel)))"
+      ],
+      "dependencies": []
+    },
+    "svg:curve->svg": {
+      "name": "svg:curve->svg",
+      "original_name": "svg:curve->svg",
+      "file": "svg/curve-svg.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": [
+        "curve:*"
+      ]
+    },
+    "svg:dimension->svg": {
+      "name": "svg:dimension->svg",
+      "original_name": "svg:dimension->svg",
+      "file": "svg/dimension-svg.lsp",
+      "params": [
+        "ent",
+        "ctx"
+      ],
+      "locals": [
+        "obj",
+        "tmp",
+        "r",
+        "arr",
+        "objs",
+        "o",
+        "e",
+        "sub",
+        "res",
+        "blkname"
+      ],
+      "description": "复制并炸开 DIMENSION 临时副本，输出其几何图元后删除临时图元；若 CAD 不支持炸开标注则回退读取标注匿名块几何，不修改原标注。",
+      "returns": "SVG 元素字符串列表，失败返回 nil",
+      "examples": [
+        "(svg:dimension->svg (car (entsel)) ctx)"
+      ],
+      "dependencies": []
+    },
+    "svg:ellipse-points": {
+      "name": "svg:ellipse-points",
+      "original_name": "svg:ellipse-points",
+      "file": "svg/curve-util.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "svg:entity->svg": {
+      "name": "svg:entity->svg",
+      "original_name": "svg:entity->svg",
+      "file": "svg/entity-svg.lsp",
+      "params": [
+        "ent",
+        "ctx"
+      ],
+      "locals": [
+        "typ"
+      ],
+      "description": "按图元类型分发到对应的 SVG 转换函数，不支持类型返回 nil。",
+      "returns": "SVG 元素字符串列表或 nil",
+      "examples": [
+        "(svg:entity->svg (car (entsel)) ctx)"
+      ],
+      "dependencies": []
+    },
+    "svg:escape": {
+      "name": "svg:escape",
+      "original_name": "svg:escape",
+      "file": "svg/escape.lsp",
+      "params": [
+        "str"
+      ],
+      "locals": [
+        "s"
+      ],
+      "description": "对文本进行 XML 转义，处理 & < > \\\" ' 五个字符。",
+      "returns": "转义后的字符串",
+      "examples": [
+        "(svg:escape \\\"立管&DN50\\\") => \\\"立管&amp;DN50\\\""
+      ],
+      "dependencies": []
+    },
     "svg:export": {
       "name": "svg:export",
       "original_name": "svg:export",
       "file": "svg/export.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": [
+        "pickset:*",
+        "entity:*",
+        "curve:*",
+        "color:*",
+        "text:*",
+        "block:*",
+        "string:*",
+        "m:*"
+      ]
+    },
+    "svg:hatch->svg": {
+      "name": "svg:hatch->svg",
+      "original_name": "svg:hatch->svg",
+      "file": "svg/hatch-svg.lsp",
       "params": [
-        "ss",
+        "ent",
+        "ctx"
+      ],
+      "locals": [
+        "loops",
+        "d",
+        "color",
+        "solid",
+        "part",
+        "tol"
+      ],
+      "description": "将 HATCH 转为 SVG path 元素，实体填充用 fill，图案填充输出边界轮廓。",
+      "returns": "SVG 元素字符串列表，失败返回 nil",
+      "examples": [
+        "(svg:hatch->svg (car (entsel)) ctx)"
+      ],
+      "dependencies": []
+    },
+    "svg:hatch-paths": {
+      "name": "svg:hatch-paths",
+      "original_name": "svg:hatch-paths",
+      "file": "svg/hatch-svg.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "svg:insert->svg": {
+      "name": "svg:insert->svg",
+      "original_name": "svg:insert->svg",
+      "file": "svg/insert-svg.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "svg:line->svg": {
+      "name": "svg:line->svg",
+      "original_name": "svg:line->svg",
+      "file": "svg/line-svg.lsp",
+      "params": [
+        "ent",
+        "ctx"
+      ],
+      "locals": [
+        "typ",
+        "pts",
+        "closed",
+        "raw",
+        "fl",
+        "tol",
+        "p1",
+        "p2"
+      ],
+      "description": "将 LINE/LWPOLYLINE/POLYLINE 转为 SVG polyline 元素，含凸度圆弧离散。",
+      "returns": "SVG 元素字符串列表，失败返回 nil",
+      "examples": [
+        "(svg:line->svg (car (entsel)) ctx)"
+      ],
+      "dependencies": []
+    },
+    "svg:line-width": {
+      "name": "svg:line-width",
+      "original_name": "svg:line-width",
+      "file": "svg/line-width.lsp",
+      "params": [
+        "ent"
+      ],
+      "locals": [
+        "lw",
+        "cw",
+        "typ"
+      ],
+      "description": "获取图元的 SVG 线宽，多段线优先常量宽度 43，其次线宽 370，默认 1。",
+      "returns": "数值线宽",
+      "examples": [
+        "(svg:line-width (car (entsel)))"
+      ],
+      "dependencies": []
+    },
+    "svg:lwpl-verts": {
+      "name": "svg:lwpl-verts",
+      "original_name": "svg:lwpl-verts",
+      "file": "svg/polyline-verts.lsp",
+      "params": [
+        "ent"
+      ],
+      "locals": [
+        "dxf",
+        "verts",
+        "cur",
+        "bulge",
+        "item"
+      ],
+      "description": "解析 LWPOLYLINE 的顶点及凸度，返回 ((点 凸度) ...) 列表。",
+      "returns": "顶点凸度列表",
+      "examples": [
+        "(svg:lwpl-verts (car (entsel)))"
+      ],
+      "dependencies": []
+    },
+    "svg:mt-text": {
+      "name": "svg:mt-text",
+      "original_name": "svg:mt-text",
+      "file": "svg/text-util.lsp",
+      "params": [
+        "ent"
+      ],
+      "locals": [
+        "dxf",
+        "parts"
+      ],
+      "description": "读取 MTEXT 的完整文本内容，合并所有组码 3 及组码 1。",
+      "returns": "原始 MTEXT 字符串",
+      "examples": [
+        "(svg:mt-text (car (entsel)))"
+      ],
+      "dependencies": []
+    },
+    "svg:num": {
+      "name": "svg:num",
+      "original_name": "svg:num",
+      "file": "svg/num.lsp",
+      "params": [
+        "x"
+      ],
+      "locals": [
+        "s"
+      ],
+      "description": "将数值格式化为 SVG 坐标字符串，最多保留 4 位小数并去除尾部 0。",
+      "returns": "格式化后的数字字符串",
+      "examples": [
+        "(svg:num 12.3400) => \\\"12.34\\\""
+      ],
+      "dependencies": []
+    },
+    "svg:path-d": {
+      "name": "svg:path-d",
+      "original_name": "svg:path-d",
+      "file": "svg/point-str.lsp",
+      "params": [
+        "pts",
+        "ctx",
+        "closed"
+      ],
+      "locals": [
+        "p",
+        "res"
+      ],
+      "description": "将点表转换为 SVG path 的 d 数据，closed 为真时追加 Z。",
+      "returns": "path 的 d 字符串",
+      "examples": [
+        "(svg:path-d '((0 0) (1 0) (1 1)) ctx nil)"
+      ],
+      "dependencies": []
+    },
+    "svg:pline-verts": {
+      "name": "svg:pline-verts",
+      "original_name": "svg:pline-verts",
+      "file": "svg/polyline-verts.lsp",
+      "params": [
+        "ent"
+      ],
+      "locals": [
+        "e",
+        "item",
+        "dxf",
+        "p",
+        "bulge",
+        "verts"
+      ],
+      "description": "解析传统 POLYLINE 的 VERTEX 子图元，返回 ((点 凸度) ...) 列表。",
+      "returns": "顶点凸度列表",
+      "examples": [
+        "(svg:pline-verts (car (entsel)))"
+      ],
+      "dependencies": []
+    },
+    "svg:point-str": {
+      "name": "svg:point-str",
+      "original_name": "svg:point-str",
+      "file": "svg/point-str.lsp",
+      "params": [
+        "pt",
+        "ctx"
+      ],
+      "locals": [
+        "p"
+      ],
+      "description": "将世界坐标点按变换矩阵和 viewBox 坐标变换为 \\\"x,y\\\" 字符串。",
+      "returns": "\\\"x,y\\\" 字符串",
+      "examples": [
+        "(svg:point-str '(0 0 0) ctx)"
+      ],
+      "dependencies": []
+    },
+    "svg:points-str": {
+      "name": "svg:points-str",
+      "original_name": "svg:points-str",
+      "file": "svg/point-str.lsp",
+      "params": [
+        "pts",
+        "ctx"
+      ],
+      "locals": [],
+      "description": "将点表转换为 SVG points 属性所需的空格分隔坐标字符串。",
+      "returns": "坐标字符串",
+      "examples": [
+        "(svg:points-str '((0 0) (1 1)) ctx)"
+      ],
+      "dependencies": []
+    },
+    "svg:replace-all": {
+      "name": "svg:replace-all",
+      "original_name": "svg:replace-all",
+      "file": "svg/replace-all.lsp",
+      "params": [
+        "old",
+        "new",
+        "str"
+      ],
+      "locals": [
+        "pos",
+        "len",
+        "res",
+        "found"
+      ],
+      "description": "将字符串 str 中所有 old 替换为 new，old 为空串时原样返回。",
+      "returns": "替换后的字符串",
+      "examples": [
+        "(svg:replace-all \\\"&\\\" \\\"&amp;\\\" \\\"A&B&C\\\") => \\\"A&amp;B&amp;C\\\""
+      ],
+      "dependencies": []
+    },
+    "svg:sample-curve": {
+      "name": "svg:sample-curve",
+      "original_name": "svg:sample-curve",
+      "file": "svg/curve-util.lsp",
+      "params": [
+        "ent",
+        "tol"
+      ],
+      "locals": [
+        "p0",
+        "p1",
+        "d0",
+        "d1",
+        "len",
+        "n",
+        "i",
+        "pts"
+      ],
+      "description": "用 vlax-curve 按曲线长度与容差采样，返回点表。",
+      "returns": "点表或 nil",
+      "examples": [
+        "(svg:sample-curve (car (entsel)) 0.5)"
+      ],
+      "dependencies": []
+    },
+    "svg:split-lines": {
+      "name": "svg:split-lines",
+      "original_name": "svg:split-lines",
+      "file": "svg/text-util.lsp",
+      "params": [
+        "str"
+      ],
+      "locals": [
+        "s",
+        "found",
+        "lines",
+        "pos"
+      ],
+      "description": "按换行符拆分字符串，返回行字符串列表。",
+      "returns": "字符串列表",
+      "examples": [
+        "(svg:split-lines \\\"a\\\\nb\\\") => (\\\"a\\\" \\\"b\\\")"
+      ],
+      "dependencies": []
+    },
+    "svg:stroke-style": {
+      "name": "svg:stroke-style",
+      "original_name": "svg:stroke-style",
+      "file": "svg/stroke-style.lsp",
+      "params": [
+        "ent"
+      ],
+      "locals": [],
+      "description": "返回图元的 SVG 描边样式属性字符串，含 stroke 与 stroke-width。",
+      "returns": "属性字符串",
+      "examples": [
+        "(svg:stroke-style (car (entsel)))"
+      ],
+      "dependencies": []
+    },
+    "svg:text->svg": {
+      "name": "svg:text->svg",
+      "original_name": "svg:text->svg",
+      "file": "svg/text-svg.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": []
+    },
+    "svg:verts-points": {
+      "name": "svg:verts-points",
+      "original_name": "svg:verts-points",
+      "file": "svg/curve-util.lsp",
+      "params": [
+        "verts",
+        "closed",
+        "tol"
+      ],
+      "locals": [
+        "n",
+        "i",
+        "v1",
+        "v2",
+        "seg",
+        "res"
+      ],
+      "description": "将顶点/凸度表离散为点表，verts 元素为 (点 凸度)，closed 为真时闭合。",
+      "returns": "二维点表",
+      "examples": [
+        "(svg:verts-points (list (list '(0 0) 0.0) (list '(10 0) 0.0)) nil 0.5)"
+      ],
+      "dependencies": []
+    },
+    "svg:write-file": {
+      "name": "svg:write-file",
+      "original_name": "svg:write-file",
+      "file": "svg/write-file.lsp",
+      "params": [
+        "path",
+        "content"
+      ],
+      "locals": [
+        "stream",
+        "res",
+        "ok",
+        "f",
+        "asc",
+        "chars",
+        "c"
+      ],
+      "description": "以 UTF-8 编码将完整字符串写入文件，优先 ADODB.Stream，失败回退数字实体。",
+      "returns": "成功返回 t，失败返回 nil",
+      "examples": [
+        "(svg:write-file \\\"D:/tmp/a.svg\\\" \\\"<svg/>\\\")"
+      ],
+      "dependencies": []
+    },
+    "svg:xf-angle": {
+      "name": "svg:xf-angle",
+      "original_name": "svg:xf-angle",
+      "file": "svg/xf.lsp",
+      "params": [
+        "xf"
+      ],
+      "locals": [],
+      "description": "返回二维仿射矩阵的旋转角（弧度），xf 为 nil 时返回 0。",
+      "returns": "弧度角",
+      "examples": [
+        "(svg:xf-angle (svg:xf-identity)) => 0.0"
+      ],
+      "dependencies": []
+    },
+    "svg:xf-apply": {
+      "name": "svg:xf-apply",
+      "original_name": "svg:xf-apply",
+      "file": "svg/xf.lsp",
+      "params": [
+        "pt",
+        "xf"
+      ],
+      "locals": [
+        "x",
+        "y",
+        "m"
+      ],
+      "description": "用二维仿射矩阵变换点，xf 为 nil 时按单位矩阵处理。",
+      "returns": "变换后的二维点表",
+      "examples": [
+        "(svg:xf-apply '(1.0 2.0 0.0) (svg:xf-identity))"
+      ],
+      "dependencies": []
+    },
+    "svg:xf-child": {
+      "name": "svg:xf-child",
+      "original_name": "svg:xf-child",
+      "file": "svg/xf.lsp",
+      "params": [
+        "ins",
+        "sx",
+        "sy",
+        "ang",
+        "base"
+      ],
+      "locals": [
+        "c",
+        "s",
+        "bx",
+        "by",
+        "ix",
+        "iy",
+        "m00",
+        "m01",
+        "m10",
+        "m11"
+      ],
+      "description": "构造块参照的局部到父坐标系二维仿射矩阵。",
+      "returns": "六元素矩阵表",
+      "examples": [
+        "(svg:xf-child '(0 0 0) 1.0 1.0 0.0 '(0 0 0))"
+      ],
+      "dependencies": []
+    },
+    "svg:xf-compose": {
+      "name": "svg:xf-compose",
+      "original_name": "svg:xf-compose",
+      "file": "svg/xf.lsp",
+      "params": [
+        "parent",
+        "child"
+      ],
+      "locals": [
+        "p",
+        "c"
+      ],
+      "description": "组合两个二维仿射矩阵，返回先施加 child 再施加 parent 的矩阵。",
+      "returns": "组合后的六元素矩阵表",
+      "examples": [
+        "(svg:xf-compose (svg:xf-identity) (svg:xf-identity))"
+      ],
+      "dependencies": []
+    },
+    "svg:xf-identity": {
+      "name": "svg:xf-identity",
+      "original_name": "svg:xf-identity",
+      "file": "svg/xf.lsp",
+      "params": [],
+      "locals": [],
+      "description": "返回二维仿射变换单位矩阵 (m00 m01 m02 m10 m11 m12)。",
+      "returns": "六元素矩阵表",
+      "examples": [
+        "(svg:xf-identity) => (1.0 0.0 0.0 0.0 1.0 0.0)"
+      ],
+      "dependencies": []
+    },
+    "svg:xf-scale": {
+      "name": "svg:xf-scale",
+      "original_name": "svg:xf-scale",
+      "file": "svg/xf.lsp",
+      "params": [
+        "xf"
+      ],
+      "locals": [
+        "d"
+      ],
+      "description": "返回二维仿射矩阵的等效缩放比例（面积比例平方根）。",
+      "returns": "缩放比例数值",
+      "examples": [
+        "(svg:xf-scale (svg:xf-identity)) => 1.0"
+      ],
+      "dependencies": []
+    },
+    "svg:xy": {
+      "name": "svg:xy",
+      "original_name": "svg:xy",
+      "file": "svg/point-str.lsp",
+      "params": [
+        "pt",
+        "ctx"
+      ],
+      "locals": [
+        "p"
+      ],
+      "description": "将世界坐标点经变换矩阵与 viewBox 坐标变换为二维坐标表。",
+      "returns": "二维坐标表 (x y)",
+      "examples": [
+        "(svg:xy '(0 0 0) ctx)"
+      ],
+      "dependencies": []
+    },
+    "sync:apply-diff": {
+      "name": "sync:apply-diff",
+      "original_name": "sync:apply-diff",
+      "file": "sync/apply-diff.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": [
+        "help:* sync:*"
+      ]
+    },
+    "sync:checksum": {
+      "name": "sync:checksum",
+      "original_name": "sync:checksum",
+      "file": "sync/checksum.lsp",
+      "params": [
+        "text"
+      ],
+      "locals": [
+        "data",
+        "h1",
+        "h2",
+        "cp",
+        "hex",
+        "out",
+        "v",
+        "i"
+      ],
+      "description": "计算字符串内容的稳定 8 位十六进制同步校验和（不依赖网络）。",
+      "returns": "8 位十六进制字符串；text 不是字符串时返回 nil",
+      "examples": [
+        "(sync:checksum \\\"(defun m:gcd (a b) ...)\\\")"
+      ],
+      "dependencies": []
+    },
+    "sync:diff": {
+      "name": "sync:diff",
+      "original_name": "sync:diff",
+      "file": "sync/diff.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": [
+        "help:* sync:*"
+      ]
+    },
+    "sync:fetch": {
+      "name": "sync:fetch",
+      "original_name": "sync:fetch",
+      "file": "sync/fetch.lsp",
+      "params": [
+        "uri",
+        "dest"
+      ],
+      "locals": [
+        "resp",
+        "parent",
+        "tmp",
+        "ok",
+        "mode",
+        "fp"
+      ],
+      "description": "从 URI 下载文本内容并原子写入 dest（先写 .part 再替换）。",
+      "returns": "dest 路径；参数非法或下载失败返回 nil",
+      "examples": [
+        "(sync:fetch \\\"https://gitee.com/atlisp/atlisp-lib/raw/main/src/m/gcd.lsp\\\" \\\"m/gcd.lsp\\\")"
+      ],
+      "dependencies": [
+        "net:* sync:*"
+      ]
+    },
+    "sync:function-path": {
+      "name": "sync:function-path",
+      "original_name": "sync:function-path",
+      "file": "sync/function-path.lsp",
+      "params": [
+        "name"
+      ],
+      "locals": [
+        "s",
+        "pos",
+        "ns",
+        "fn"
+      ],
+      "description": "把函数名（如 string:split）转换为仓库内源文件相对路径。",
+      "returns": "字符串 - 形如 src/string/split.lsp；参数非法返回 nil",
+      "examples": [
+        "(sync:function-path \\\"string:split\\\") => \\\"src/string/split.lsp\\\""
+      ],
+      "dependencies": []
+    },
+    "sync:list-files": {
+      "name": "sync:list-files",
+      "original_name": "sync:list-files",
+      "file": "sync/list-files.lsp",
+      "params": [
+        "root"
+      ],
+      "locals": [
+        "sep",
+        "queue",
+        "item",
+        "dir",
+        "rel",
+        "name",
+        "found",
+        "seen",
+        "full"
+      ],
+      "description": "递归列出目录下所有 .lsp 文件，返回相对 root 的路径（统一用 / 分隔）。",
+      "returns": "相对路径字符串列表（按路径排序）；目录无效或无文件返回 nil",
+      "examples": [
+        "(sync:list-files \\\"src/string\\\")"
+      ],
+      "dependencies": []
+    },
+    "sync:manifest": {
+      "name": "sync:manifest",
+      "original_name": "sync:manifest",
+      "file": "sync/manifest.lsp",
+      "params": [
+        "root"
+      ],
+      "locals": [
+        "files",
+        "full",
+        "content",
+        "fp",
+        "line",
+        "lines",
+        "entries",
+        "size"
+      ],
+      "description": "递归扫描目录下 .lsp 文件，生成函数同步清单（相对路径/校验和/大小）。",
+      "returns": "清单 alist（schema/count/entries）；目录无效返回 nil",
+      "examples": [
+        "(sync:manifest \\\"src/string\\\")"
+      ],
+      "dependencies": [
+        "sync:* string:*"
+      ]
+    },
+    "sync:manifest-json": {
+      "name": "sync:manifest-json",
+      "original_name": "sync:manifest-json",
+      "file": "sync/manifest-json.lsp",
+      "params": [
+        "root"
+      ],
+      "locals": [
+        "data"
+      ],
+      "description": "扫描目录生成函数同步清单并编码为 JSON 字符串，供同步端发布/比对。",
+      "returns": "JSON 字符串；目录无效时返回 nil",
+      "examples": [
+        "(sync:manifest-json \\\"src/string\\\")"
+      ],
+      "dependencies": [
+        "sync:* json:*"
+      ]
+    },
+    "sync:mkdirs": {
+      "name": "sync:mkdirs",
+      "original_name": "sync:mkdirs",
+      "file": "sync/mkdirs.lsp",
+      "params": [
+        "dir"
+      ],
+      "locals": [
+        "clean",
+        "i",
+        "last-pos",
+        "parent",
+        "res",
+        "err"
+      ],
+      "description": "递归创建目录，父目录不存在时逐级创建。",
+      "returns": "T - 目录已存在或创建成功；nil - 参数无效或创建失败",
+      "examples": [
+        "(sync:mkdirs \\\"D:/atlisp/src/string\\\")"
+      ],
+      "dependencies": []
+    },
+    "sync:parse-manifest": {
+      "name": "sync:parse-manifest",
+      "original_name": "sync:parse-manifest",
+      "file": "sync/parse-manifest.lsp",
+      "params": [
+        "data"
+      ],
+      "locals": [
+        "obj",
+        "schema",
+        "entries",
+        "out",
+        "e",
+        "path",
+        "hash",
+        "ok"
+      ],
+      "description": "解析并校验同步清单（JSON 字符串或已解码 alist），返回规范化清单。",
+      "returns": "规范化清单 alist；非法或 schema 不匹配返回 nil",
+      "examples": [
+        "(sync:parse-manifest (sync:manifest-json \\\"src/string\\\"))"
+      ],
+      "dependencies": [
+        "help:* json:*"
+      ]
+    },
+    "sync:path-join": {
+      "name": "sync:path-join",
+      "original_name": "sync:path-join",
+      "file": "sync/path-join.lsp",
+      "params": [
+        "root",
+        "rel"
+      ],
+      "locals": [
+        "sep"
+      ],
+      "description": "把同步清单里的相对路径拼到本地根目录，拒绝绝对路径和 .. 穿越。",
+      "returns": "本地完整路径字符串；参数非法或不安全返回 nil",
+      "examples": [
+        "(sync:path-join \\\"/tmp/src\\\" \\\"string/split.lsp\\\")"
+      ],
+      "dependencies": []
+    },
+    "sync:pull": {
+      "name": "sync:pull",
+      "original_name": "sync:pull",
+      "file": "sync/pull.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": [
+        "help:* net:* sync:*"
+      ]
+    },
+    "sync:readme": {
+      "name": "sync:readme",
+      "original_name": "sync:readme",
+      "file": "sync/readme.lsp",
+      "params": [],
+      "locals": [],
+      "description": "函数库同步（gitee/github 与最终用户服务器间）相关函数说明。使用 (require 'sync:*)",
+      "returns": "nil",
+      "examples": [
+        "(sync:readme)"
+      ],
+      "dependencies": [
+        "sync:*"
+      ]
+    },
+    "sync:source-url": {
+      "name": "sync:source-url",
+      "original_name": "sync:source-url",
+      "file": "sync/source-url.lsp",
+      "params": [
+        "provider",
+        "repo",
+        "branch",
         "path"
       ],
       "locals": [
-        "i",
-        "out",
-        "lst-ss",
-        "color",
-        "w",
-        "h",
-        "ox",
-        "oy"
+        "pv",
+        "rp",
+        "br",
+        "pt"
       ],
-      "description": "将选择的图元生成SVG, ss 选择集,path 输出文件路径。当前只支持二维多段线和线段",
-      "returns": "",
+      "description": "构造 gitee/github 原始文件下载地址（用于按函数文件增量同步）。\nbranch 为空时默认 main；path 为仓库内相对路径（如 src/string/split.lsp）。",
+      "returns": "URL 字符串；provider/repo/path 非法返回 nil",
       "examples": [
-        "(svg:export (ssget) \\\"C:/example.svg\\\")"
+        "(sync:source-url \\\"gitee\\\" \\\"atlisp/atlisp-lib\\\" \\\"main\\\" \\\"src/string/split.lsp\\\")"
       ],
       "dependencies": []
+    },
+    "sync:sync-dir": {
+      "name": "sync:sync-dir",
+      "original_name": "sync:sync-dir",
+      "file": "sync/sync-dir.lsp",
+      "params": [],
+      "locals": [],
+      "description": "",
+      "returns": "",
+      "examples": [],
+      "dependencies": [
+        "help:* sync:*"
+      ]
     },
     "sys:list-process": {
       "name": "sys:list-process",
